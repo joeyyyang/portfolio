@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Shopping Agent · Joey Yang</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-lime.css">
+<link rel="stylesheet" href="case-lime.css">
+<script src="fx.js" defer></script>
+</head>
+<body class="v2">
+<nav class="top"><div class="wrap">
+  <a class="logo" href="index.html">Joey Yang</a>
+  <ul><li><a class="on" href="index.html#projects" aria-current="page">Projects</a></li><li><a href="index.html#principles">Work Philosophy</a></li><li><a href="index.html#words">Endorsements</a></li><li><a href="index.html#contact">Contact</a></li></ul>
+  <div class="progress-track"><div class="progress"></div></div>
+</div></nav>
+
+<header class="c-hero photo soft" style="--room: url(assets/ai-shopping-agent-scene.jpg); --room-blur: 0px; background-size: 64% auto; background-position: right 10px bottom -50px">
+  <div class="wrap">
+    <a class="back-top" href="index.html#projects"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All projects</a>
+    <h1>AI Shopping Agent</h1>
+    <p class="lead">Shoppers describe what they need in their own words, like “a birthday gift for my dad”, and get a short answer with products that fit, instead of guessing keywords and scrolling through results.</p>
+    <div class="facts">
+      <div><small>timeline</small><b>Feb 2025 – present</b></div>
+      <div><small>role</small><b>Data Scientist,<br>conversation-flow owner</b></div>
+      <div><small>team</small><b>1 engineer + 2 data scientists</b></div>
+      <div><small>stack</small><b>LLM agents · agentic RAG · SSE · tracing</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <aside class="toc">
+    <ol>
+      <li><a href="#tldr">TL;DR</a></li>
+      <li><a href="#context">Context</a></li>
+      <li><a href="#role">My role</a></li>
+      <li><a href="#arch">Architecture</a></li>
+      <li><a href="#decisions">Key decisions</a></li>
+      <li><a href="#eval">Evaluation &amp; launch</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#retro">What I'd change</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="tldr" class="reveal">
+      <div class="ch">00 · tl;dr</div>
+      <h2>From hackathon to production</h2>
+      <p>It started as our team's 2025 hackathon project. It didn't win, but our PM saw the potential and it became a product. I led the survey, the evaluation design and every iteration of the conversation flow. The team's safety concerns made the launch design a templated pipeline; real usage then drove its rebuild into a tool-using agent.</p>
+      <div class="tldr">
+        <div><span>Blind-eval win rate over the previous version</span><b>83% vs 12%</b></div>
+        <div><span>Usage growth within weeks of the app rollout</span><b>10x+</b></div>
+        <div><span>Contribution margin, after LLM costs</span><b>Positive</b></div>
+      </div>
+      <figure class="mock-fig" hidden><div class="mock split" data-mock><div class="mock-text"><b class="mt-h">From a need to the right product</b><div class="mock-tabs list" role="tablist" aria-label="Agent capabilities"><button type="button" role="tab" aria-selected="true"><i>01</i><b>Recommendation</b><span class="desc">Describe a need in everyday words, and get products grouped by what they're for.</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" role="tab" aria-selected="false"><i>02</i><b>Comparison</b><span class="desc">Weigh the products you're deciding between, on what matters to you.</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" role="tab" aria-selected="false"><i>03</i><b>Q&amp;A</b><span class="desc">Ask about a product before buying, even the tricky questions.</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" role="tab" aria-selected="false"><i>04</i><b>Image search</b><span class="desc">Start from a photo, and find the same product.</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div><div class="phone-wrap"><div class="phone"><div class="p-head"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b>AI 懂買<i>Beta</i></b><svg viewBox="80 58 172 172" width="19" height="19" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M95 77H120L134 172H232L241 92M153 104H206M153 138H206"/><circle cx="146" cy="210" r="11" fill="currentColor" stroke="none"/><circle cx="213" cy="210" r="11" fill="currentColor" stroke="none"/></svg></div><div class="p-body"><span class="p-tbd">Recommendation · conversation coming</span><div class="u"><i style="width:70%"></i></div><div class="a"><i></i><i></i><i style="width:60%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="u"><i style="width:45%"></i></div><div class="a"><i></i><i style="width:75%"></i></div></div><div class="p-body" hidden><span class="p-tbd">Comparison · conversation coming</span><div class="u"><i style="width:70%"></i></div><div class="a"><i></i><i></i><i style="width:60%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="u"><i style="width:45%"></i></div><div class="a"><i></i><i style="width:75%"></i></div></div><div class="p-body" hidden><span class="p-tbd">Q&amp;A · conversation coming</span><div class="u"><i style="width:70%"></i></div><div class="a"><i></i><i></i><i style="width:60%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="u"><i style="width:45%"></i></div><div class="a"><i></i><i style="width:75%"></i></div></div><div class="p-body" hidden><span class="p-tbd">Image search · conversation coming</span><div class="u"><i style="width:70%"></i></div><div class="a"><i></i><i></i><i style="width:60%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="u"><i style="width:45%"></i></div><div class="a"><i></i><i style="width:75%"></i></div></div><div class="p-input">今天想找什麼好東西？</div></div><span class="ph-cap">fig 1 · recreated from real conversations</span></div></div></figure>
+    </section>
+
+    <section id="context" class="reveal">
+      <div class="ch">01 · context</div>
+      <h2>3 requirements from day one</h2>
+      <p>Keyword search works when shoppers know what to type. As our first LLM feature in front of real customers, the agent had to help when they don't, and do it safely and profitably. These 3 shaped every design choice that follows.</p>
+      <div class="ctx3">
+        <div><svg class="fig" viewBox="0 0 240 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="12" width="118" height="28" rx="14"/><path d="M26 26H58M64 26H84"/><g class="hl"><circle cx="111" cy="25" r="5"/><path d="M115 29l4 4"/></g><path class="dash" d="M136 26H168"/><rect class="dash" x="176" y="8" width="54" height="36" rx="6"/><path d="M196 19l14 14M210 19l-14 14"/></svg><h3><b class="n">01</b>Beyond keyword search</h3><p>Shoppers describe situations, use nicknames the index doesn't know, or want advice a results page can't give.</p></div>
+        <div><svg class="fig" viewBox="0 0 240 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26H100M140 26H230"/><circle class="af" cx="28" cy="26" r="2.8"/><circle class="af" cx="54" cy="26" r="2.8"/><path class="dash" d="M74 26C86 26 90 40 98 46"/><path d="M120 6L136 12V24C136 35 129 42 120 46C111 42 104 35 104 24V12Z"/><path d="M113 25l5 5 9-10"/><circle class="af" cx="166" cy="26" r="2.8"/><circle class="af" cx="194" cy="26" r="2.8"/><circle class="af" cx="222" cy="26" r="2.8"/></svg><h3><b class="n">02</b>Safe for real customers</h3><p>Unsafe or off-topic requests are turned away, and products, prices and links never come from the LLM.</p></div>
+        <div><svg class="fig" viewBox="0 0 240 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="dash" d="M10 30H230"/><path d="M14 44L58 40L98 34L138 26L182 18L226 8"/><circle cx="14" cy="44" r="2.8"/><circle cx="58" cy="40" r="2.8"/><circle cx="98" cy="34" r="2.8"/><circle class="af" cx="138" cy="26" r="2.8"/><circle class="af" cx="182" cy="18" r="2.8"/><circle class="af" cx="226" cy="8" r="3.6"/></svg><h3><b class="n">03</b>Profitable after costs</h3><p>Every turn calls an LLM, so the feature had to stay margin-positive after those costs, not just work well.</p></div>
+      </div>
+    </section>
+
+    <section id="role" class="reveal">
+      <div class="ch">02 · my role</div>
+      <h2>What I owned, who I built it with</h2>
+      <div class="role-me">
+        <h3 class="rm-head">My part: Data Scientist and owner of the conversation flow</h3>
+        <ol class="rm-list"><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Approach &amp; architecture<time>Mar–Apr 2026</time></b><span>Surveyed RAG, knowledge graphs and agent frameworks, and designed the architecture.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Evaluation<time>May 2026</time></b><span>Led the design of how we measure quality, and got MLflow tracing running on our demo site.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3-3h-4"/></svg>Conversation flow<time>Jun 2026 →</time></b><span>Designed and built every iteration of the flow, from the launch pipeline to the agent.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg>Experiments</b><span>Ran the experiments behind each change, each with a written plan and report.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>LLM cost &amp; conversation behavior</b><span>Modeled LLM cost per turn and analyzed how shoppers behave in conversations.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8M12 18v3"/></svg>Internal testing platform<time>Jun 2026</time></b><span>Built the tool PMs, sales and engineers used to test and discuss new features.</span></li></ol>
+        <p class="rm-note"><strong>From prototype to production.</strong> I built the Python reference implementation; the production Java service was ported from my design, and I took part in its code review.</p>
+      </div>
+      <div class="role-team-h">Worked with</div>
+      <div class="role-team"><div><small>Data scientist</small><p>Input on the evaluation design; end-to-end evaluation and the main golden set; online impact reporting on clicks, GMV and margin.</p></div><div><small>Lead engineer</small><p>The production conversation API, ported from my design and verified against it; security and PII protection.</p></div><div><small>Product manager</small><p>Saw the potential in our hackathon project and turned it into a product; planned the campaigns and entry points that grew usage.</p></div><div><small>Designers &amp; frontend engineers</small><p>Decided how conversations look and behave in the app and on mobile web, working from our API and prototype.</p></div></div>
+    </section>
+
+
+    <section id="arch" class="reveal">
+      <div class="ch">03 · architecture</div>
+      <h2>Flexible in the middle, predictable at the edges</h2>
+      <p>Every turn passes through the same 3 stages: the agent reasons in the middle, with fixed, predictable steps on either side.</p>
+      <figure class="arch-fig"><svg class="arch" viewBox="0 76 890 214" role="img" aria-label="One turn through the agent: a safety check on the way in turns away unsafe or off-topic requests; the agent plans which product tools to call, writes the reply and checks it again; product cards are assembled by code from the tool data, and sent back to the client."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="currentColor"/></marker></defs><g class="e"><path d="M130 140H166"/><path d="M330 140H366"/><path d="M670 140H706"/><path class="no" d="M250 170V206"/><path class="sse" d="M795 170V276H70V174"/></g><text class="lab" x="432" y="268">reply and cards back to the client</text><g class="n"><rect x="10" y="110" width="120" height="60" rx="10"/><g class="ic" transform="translate(24.0 129.8) scale(0.85)"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/></g><text class="t l" x="54.4" y="137.0">Client</text><text class="s l" x="54.4" y="154.0">web · app</text></g><g class="n key"><rect x="170" y="110" width="160" height="60" rx="10"/><g class="ic" transform="translate(184.0 129.8) scale(0.85)"><path d="M12 2.5l7.5 3v6c0 5-3.4 8.6-7.5 10-4.1-1.4-7.5-5-7.5-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g><text class="t l" x="214.4" y="137.0">Safety check</text><text class="s l" x="214.4" y="154.0">on the way in</text></g><g class="n mute"><rect x="170" y="210" width="160" height="38" rx="10"/><g class="ic" transform="translate(184.0 218.8) scale(0.85)"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></g><text class="t l" x="214.4" y="234.0">Polite refusal</text></g><g class="n agent"><rect x="370" y="94" width="300" height="92" rx="14"/><g class="ic spark" transform="translate(384.0 126.2) scale(1.15)"><path d="M12 2l2.1 5.4L19.5 9.5l-5.4 2.1L12 17l-2.1-5.4L4.5 9.5l5.4-2.1z"/><path d="M19.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></g><text class="t l big" x="421.6" y="138.0">Agent</text><text class="s l" x="421.6" y="158.0">plans · calls tools · writes · checks</text></g><g class="n card"><rect x="710" y="110" width="170" height="60" rx="10"/><g class="ic" transform="translate(724.0 129.8) scale(0.85)"><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></g><text class="t l" x="754.4" y="137.0">Product cards</text><text class="s l" x="754.4" y="154.0">assembled by code</text></g><g class="bd"><circle cx="170" cy="110" r="10"/><text x="170" y="114">1</text></g><g class="bd"><circle cx="370" cy="94" r="10"/><text x="370" y="98">2</text></g><g class="bd"><circle cx="710" cy="110" r="10"/><text x="710" y="114">3</text></g></svg><figcaption>fig 1 · one turn through the agent · numbers match the steps below</figcaption></figure>
+      <ol class="steps">
+        <li>A <strong>safety check</strong> runs first and politely turns away unsafe or off-topic requests.</li>
+        <li>The <strong>agent</strong> plans which product tools to call and writes the reply from what they return, checking it again before it goes out.</li>
+        <li><strong>Product cards</strong> are assembled by code from the tool data.</li>
+      </ol>
+      <p>In RAG terms, the product tools are the retriever, so every reply is grounded in real product data.</p>
+    </section>
+
+    <section id="decisions" class="reveal">
+      <div class="ch">04 · key decisions</div>
+      <h2>Simple by default, guided by evidence</h2>
+      <p>Each of these changed the product's direction, cost or quality. None came from intuition alone: each followed real usage, replayed traffic or end-to-end evaluation, and most chose the simpler option.</p>
+
+      <h3 class="dec-h"><small>Decision 01</small>A templated pipeline first, then an agent</h3>
+      <table class="cmp">
+        <tr><th></th><th><small>launch</small>Templated pipeline</th><th><small>growth</small>Tool-using agent</th></tr>
+        <tr><td>Top priority</td><td><ul class="tb"><li>Verifiable</li><li>Low cost</li><li>Safe</li></ul></td><td><ul class="tb"><li>Flexible, natural replies</li><li>Easy to maintain</li><li>Still safe</li></ul></td></tr>
+        <tr><td>Why then</td><td><ul class="tb"><li>Team wary of an LLM choosing its own steps</li><li>Every step testable on its own</li></ul></td><td><ul class="tb"><li>Users asked complex Q&amp;A and comparisons</li><li>Each new question type meant a pipeline change</li></ul></td></tr>
+        <tr><td>What it gave us</td><td><ul class="tb"><li>A safe launch</li><li>Margin-positive</li><li>Real user questions</li></ul></td><td><ul class="tb"><li>Q&amp;A, comparison, image search</li><li>Lower cost</li></ul></td></tr>
+      </table>
+      <div class="dec"><small>result</small><p>Not a mistake to fix later: the questions the pipeline collected are what the agent's tools were built from.</p></div>
+      <figure class="mock-fig" hidden><div class="mock pair"><div class="phone-wrap"><div class="p-tag">Launch · templated pipeline</div><div class="phone"><div class="p-head"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b>AI 懂買<i>Beta</i></b><svg viewBox="80 58 172 172" width="19" height="19" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M95 77H120L134 172H232L241 92M153 104H206M153 138H206"/><circle cx="146" cy="210" r="11" fill="currentColor" stroke="none"/><circle cx="213" cy="210" r="11" fill="currentColor" stroke="none"/></svg></div><div class="p-body"><span class="p-tbd">launch design · conversation coming</span><div class="u"><i style="width:70%"></i></div><div class="a"><i></i><i></i><i style="width:60%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="u"><i style="width:45%"></i></div><div class="a"><i></i><i style="width:75%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div></div><div class="p-input">今天想找什麼好東西？</div></div></div><div class="phone-wrap"><div class="p-tag">Now · tool-using agent</div><div class="phone"><div class="p-head"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b>AI 懂買<i>Beta</i></b><svg viewBox="80 58 172 172" width="19" height="19" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M95 77H120L134 172H232L241 92M153 104H206M153 138H206"/><circle cx="146" cy="210" r="11" fill="currentColor" stroke="none"/><circle cx="213" cy="210" r="11" fill="currentColor" stroke="none"/></svg></div><div class="p-body"><span class="p-tbd">agent · conversation coming</span><div class="u"><i style="width:70%"></i></div><div class="a"><i></i><i></i><i style="width:60%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div><div class="u"><i style="width:45%"></i></div><div class="a"><i></i><i style="width:75%"></i></div><div class="card"><span class="img"></span><span><i></i><i style="width:55%"></i><i class="price"></i></span></div></div><div class="p-input">今天想找什麼好東西？</div></div></div><span class="ph-cap pair-cap">fig 3 · the same request, before and after the rebuild · recreated from real conversations</span></div></figure>
+
+      <h3 class="dec-h"><small>Decision 02</small>Simplify, so the model can change</h3>
+      <div class="dec"><small>why</small><p>Earlier pipelines were tuned around one model version, so every model change meant heavy re-tuning.</p></div>
+      <div class="dec"><small>result</small><p>The simpler flow cut cost per turn by ~38% on its own, and made a cheaper model usable, which cut another ~53%. On replayed traffic, cost per turn fell ~70% (0.30×, 95% CI 0.28–0.32).</p></div>
+
+      <h3 class="dec-h"><small>Decision 03</small>Fix the bottleneck the data points to</h3>
+      <div class="dec"><small>why</small><p>Scoring weak recommendations on six dimensions showed that ~65% were retrieval failures, not intent errors.</p></div>
+      <div class="dec"><small>result</small><p>The team's work moved to search. Progressive query relaxation alone cut the no-result rate from 32% to 5%.</p></div>
+
+      <h3 class="dec-h"><small>Decision 04</small>Fewer steps beat better steps</h3>
+      <div class="dec"><small>why</small><p>Splitting intent analysis into three steps made each component score better, but end-to-end quality dropped.</p></div>
+      <div class="dec"><small>result</small><p>I merged it back and made end-to-end evaluation the source of truth. A better component doesn't guarantee a better system.</p></div>
+
+      <h3 class="dec-h"><small>Decision 05</small>Let the LLM look, instead of building image search</h3>
+      <div class="dec"><small>why</small><p>Image search needs the shopper's product on the first card. Showing the LLM a small product image is cheap, and it already decides which products to show.</p></div>
+      <div class="dec"><small>result</small><p>"Original product as the first card" rose from 62% to 96%, with no separate image-retrieval system to build.</p></div>
+    </section>
+
+    <section id="eval" class="reveal">
+      <div class="ch">05 · evaluation &amp; launch</div>
+      <h2>Measured end to end, shipped in stages</h2>
+      <div class="two-col">
+        <div><small>how we measured</small><ul>
+          <li><strong>LLM-as-judge</strong>, calibrated against human labels</li>
+          <li><strong>A multi-turn simulator</strong> to test whole conversations automatically</li>
+          <li><strong>Component tests, then end-to-end</strong> against the baseline</li>
+        </ul></div>
+        <div><small>how we shipped</small><ul>
+          <li><strong>A cost model</strong> that matched actual billing at 0.99× (95% CI 0.87–1.11)</li>
+          <li><strong>Per-step token caps</strong>, after one request ran for almost 10 minutes</li>
+          <li><strong>Staged rollout:</strong> logged-in members, mobile web, then the full app</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section id="results" class="reveal">
+      <div class="ch">06 · results</div>
+      <h2>Launched, used, and paying for itself</h2>
+      <ul>
+        <li><strong>Full launch</strong> on mobile web and the app in <b class="k">October 2026</b>.</li>
+        <li><strong>Usage</strong> grew <b class="k">more than 10x</b> within weeks of the app rollout.</li>
+        <li><strong>GMV</strong> <b class="k">up</b>, and <b class="k">contribution-margin positive</b> after LLM costs, from the launch design onward.</li>
+      </ul>
+      <h3>The agent rebuild</h3>
+      <div class="tldr">
+        <div><b>83% vs 12%</b><span>blind-eval win over the previous version</span></div>
+        <div><b>−70%</b><span>LLM cost per turn, on replayed traffic</span></div>
+        <div><b>−16%</b><span>median latency</span></div>
+      </div>
+      <h3>Component improvements</h3>
+      <div class="vbars" role="img" aria-label="Before and after: Intent routing accuracy 69% to 94%; Complete answers, popular questions 56% to 88%; Image search, right first card 62% to 96%; Searches with results 68% to 95%">
+        <div class="legend"><span><i class="b"></i>before</span><span><i class="a"></i>after</span></div>
+        <div class="plot">
+          <div class="grp"><div class="cols"><div class="col b" style="--v:69"><span>69%</span></div><div class="col a" style="--v:94"><span>94%</span></div></div><p>Intent routing accuracy<em>+25 pp</em></p></div>
+          <div class="grp"><div class="cols"><div class="col b" style="--v:56"><span>56%</span></div><div class="col a" style="--v:88"><span>88%</span></div></div><p>Complete answers, popular questions<em>+32 pp</em></p></div>
+          <div class="grp"><div class="cols"><div class="col b" style="--v:62"><span>62%</span></div><div class="col a" style="--v:96"><span>96%</span></div></div><p>Image search, right first card<em>+34 pp</em></p></div>
+          <div class="grp"><div class="cols"><div class="col b" style="--v:68"><span>68%</span></div><div class="col a" style="--v:95"><span>95%</span></div></div><p>Searches with results<em>+27 pp</em></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="retro" class="reveal">
+      <div class="ch">07 · retrospective</div>
+      <h2>What I'd do differently</h2>
+      <ul>
+        <li>Keep the first design constrained, but leave extension points so it can grow instead of being rebuilt.</li>
+        <li>Treat end-to-end evaluation as the source of truth from day one.</li>
+        <li>Build the cost model earlier. Once it matched billing, cost discussions became much faster.</li>
+      </ul>
+    </section>
+    <nav class="next" aria-label="More projects">
+      <a class="prev" href="index.html#projects"><span class="arr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></span><span><small>back</small><b>All projects</b></span></a>
+      <a class="fwd" href="project-2-search.html"><span><small>next · 02</small><b>Search Relevance</b></span><span class="arr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </nav>
+  </article>
+</div>
+
+<footer class="cover" id="contact">
+  <div class="wrap">
+    <h2>Let's build the next one</h2>
+    <p>Happy to walk through the design in more depth.</p>
+    <div class="results">
+      <a href="mailto:n8224268@gmail.com"><span class="ic" title="Email"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span><b>n8224268@gmail.com</b></a>
+      <a href="https://www.linkedin.com/in/%E5%96%AC%E9%88%9E-%E6%A5%8A-a25b63141/"><span class="ic" title="Linkedin"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></span><b>LinkedIn profile</b></a>
+      <a href="https://github.com/joeyyyang"><span class="ic" title="Github"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span><b>joeyyyang</b></a>
+      <a href="#"><span class="ic" title="Resume"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></span><b>Download PDF</b></a>
+    </div>
+    <div class="legal"><span>© 2027 Joey Yang</span></div>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('[data-mock]').forEach(m => {   // tabs on a phone mockup: one conversation per tab
+  const tabs = [...m.querySelectorAll('[role=tab]')], panes = [...m.querySelectorAll('.p-body')];
+  tabs.forEach((t, i) => t.addEventListener('click', () => {
+    tabs.forEach((x, j) => x.setAttribute('aria-selected', i === j));
+    panes.forEach((p, j) => { p.hidden = i !== j; if (i === j) p.scrollTop = 0; });
+  }));
+});
+</script>
+</body>
+</html>

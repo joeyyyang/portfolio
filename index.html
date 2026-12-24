@@ -1,11 +1,1831 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="at-hero" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Joey Yang Portfolio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joey Yang · Search, LLM &amp; data systems</title>
+<link rel="stylesheet" href="style.css">
+<style>/* home.css */
+/* Home page only: swarm background, pill nav, letter-flip headline, blur reveals. Loaded after style.css */
+canvas.swarm { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+body > *:not(canvas) { position: relative; z-index: 1; }
+nav.top { position: fixed; z-index: 50; top: 12px; left: 0; right: 0; background: none; backdrop-filter: none; border: 0;
+  opacity: 0; transform: translateY(-12px); transition: opacity .6s .1s, transform .6s .1s; }
+.loaded nav.top { opacity: 1; transform: none; }
+nav.top .wrap { height: 56px; max-width: 1160px; padding: 0 10px 0 22px; border-radius: 999px; border: 1px solid transparent; transition: background .3s, border-color .3s, box-shadow .3s; }
+nav.top.scrolled .wrap { background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); border-color: var(--line); box-shadow: var(--shadow); }
+nav.top.scrolled { border: 0; }
+
+/* hero: left-aligned big type */
+.hero { min-height: 100vh; }
+.hero::after { display: none; }
+.hero .wrap { align-items: flex-start; text-align: left; padding-top: 80px; padding-bottom: 60px; }
+.hero h1 { font-size: clamp(44px, 5.8vw, 80px); line-height: 1; letter-spacing: -.045em; font-weight: 800; margin: 0 0 28px; max-width: none; perspective: 900px; }
+.hero h1 em { font-style: normal; color: var(--pink); }
+.hero .lead { text-wrap: pretty; font-size: 19px; max-width: 540px; margin: 0 0 32px; }
+.hero .links { justify-content: flex-start; }
+
+/* blur-in on scroll */
+[data-blur] { opacity: 0; filter: blur(8px); transform: translateY(22px); transition: opacity .9s, filter .9s, transform .9s cubic-bezier(.2,.7,.2,1); }
+[data-blur].in { opacity: 1; filter: none; transform: none; }
+.hero [data-blur] { transition-duration: .7s; transition-delay: .6s; }
+.hero .links[data-blur] { transition-delay: .75s; }
+
+section.block { padding-top: 90px; }
+#projects, #search, #migration { padding-top: 40px; }
+
+/* faint film grain */
+body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .links .btn, .links .btn::before { animation: none; } [data-blur], nav.top { opacity: 1; filter: none; transform: none; transition: none; } }
+
+/* contact: centred, no panel; the swarm forms a ring around it */
+footer.contact { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; margin-top: 60px; }
+footer.contact .wrap { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 60px; padding-bottom: 60px; }
+footer.contact h2 { font-size: clamp(44px, 6vw, 80px); letter-spacing: -.04em; font-weight: 800; line-height: 1; margin: 0 0 16px; }
+footer.contact p { color: var(--muted); font-size: 18px; margin: 0 0 30px; }
+footer.contact .links { justify-content: center; }
+footer.contact .mail { margin-top: 22px; font-family: var(--mono); font-size: 14px; color: var(--muted); transition: opacity .25s, filter .25s, transform .3s cubic-bezier(.2,.7,.2,1), color .2s; }   /* keeps the .rv reveal (its own transition used to override it, so it popped in) */
+footer.contact .mail:hover { color: var(--blue); }
+footer.contact .legal { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; padding-bottom: 28px; display: flex; justify-content: center; font-family: var(--mono); font-size: 12px; color: var(--faint); opacity: 1; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-lime.css">
+<style>/* world.css */
+/* index-3d.html: fixed text panels over a fixed three.js world (world.js), stepped by stage.js. Dark theme only.
+   Loaded after style.css, home.css and theme-lime.css, so the cards, chat and buttons keep the lime-dc look. */
+html, body { height: 100%; overflow: hidden; }
+html { scroll-behavior: auto; }
+canvas.world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+/* the focus blur for the contact panel and the cursors sit between the world and the text */
+#veil, #cursors { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#veil { display: none; backdrop-filter: blur(calc(var(--z, 0) * 9px)) saturate(calc(1 - var(--z, 0) * .3)); -webkit-backdrop-filter: blur(calc(var(--z, 0) * 9px));
+  background: rgba(0,0,0,calc(var(--z, 0) * .12)); }
+#cursors { overflow: hidden; }
+#cursors { display: none; }   /* all cursors (Joey, PM, Eng) hidden for now: delete this line to bring them back */
+/* scrim: dark frosted glass over the 3D while a section is up, so the text reads in front of the building */
+.scrim { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+/* "all": dark frosted glass over the whole view underneath, so even the room in focus sits a step behind the text
+   (on the light theme it frosts toward the page colour instead of black). Both values are tunable with ?tune=1 */
+:root { --glass-blur: 3px; --glass-dark: .45; }
+.scrim.all { backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); background: rgba(0,0,0,var(--glass-dark)); }
+[data-theme="light"] .scrim.all { background: color-mix(in srgb, var(--bg) calc(var(--glass-dark) * 100%), transparent); }
+:is([data-stage="1"], [data-stage="2"], [data-stage="3"], [data-stage="4"], [data-stage="5"]) .scrim.all { opacity: 1; }
+.cur { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity .35s; }
+.cur svg { display: block; filter: drop-shadow(0 2px 5px rgba(0,0,0,.35)); }
+.cur svg path { fill: var(--c); stroke: #141510; stroke-width: 1.3; stroke-linejoin: round; }
+.cur .tag { position: absolute; left: 15px; top: 19px; padding: 3px 9px; border-radius: 999px; background: var(--c); color: #141510;
+  font: 700 11.5px var(--sans); white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.cur .ripple { position: absolute; left: -12px; top: -12px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; }
+.cur.click .ripple { animation: rip .6s ease-out; }
+@keyframes rip { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+
+/* ---------- panels: one screen each; hidden until the camera has landed on its scene ---------- */
+body > .panel { position: fixed; inset: 0; z-index: 1; margin: 0; min-height: 0; display: flex; align-items: center;
+  visibility: hidden; pointer-events: none; transition: visibility 0s .3s; }
+body > .panel.on { visibility: visible; pointer-events: auto; transition: visibility 0s 0s; }
+.panel .rv, .workhead .head { opacity: 0; filter: blur(6px); transform: translateY(12px);
+  transition: opacity .25s, filter .25s, transform .3s cubic-bezier(.2,.7,.2,1); }
+.panel.on .rv, .workhead.on .head { opacity: 1; filter: none; transform: none;
+  transition-duration: .28s, .28s, .32s; transition-delay: calc(var(--d, 0) * 35ms); }
+/* one container for everything: 1320px wide with 40px gutters. The nav pill fills the same 1240px content box,
+   so its edges line up with the text and cards below */
+:root { --gut: 40px; --box: 1320px; }
+.panel > .inner, .panel > .wrap, .workhead > .inner { width: 100%; max-width: var(--box); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); }
+.panel > .inner { padding-top: 96px; padding-bottom: 40px; }
+nav.top { padding: 0 var(--gut); }
+nav.top .wrap { max-width: calc(var(--box) - 2 * var(--gut)); padding-left: 22px; }
+.hero::after { display: none; }
+
+/* section titles: the big lime-dc titles; Projects also counts its cases (01 / 03) */
+.panel .title { margin: 0 0 24px; }
+.head { display: flex; align-items: baseline; gap: 22px; margin: 0 0 24px; }   /* the count sits on the title's baseline */
+.head .title { margin: 0; }
+.head .count { display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); color: var(--faint); }
+/* the number stands exactly as tall as the title's lowercase "s": same size as the title (style.css .title), with its
+   cap height pinned to Plus Jakarta Sans' x-height (544 / 1000 units) */
+.head .count b { font-size: clamp(42px, 5.6vw, 72px); font-size-adjust: cap-height .544; line-height: 1; font-weight: 600; color: var(--lime); letter-spacing: -.5px; }
+.head .count > span { font-size: 18px; }
+
+/* hero: a hint to go on */
+/* every panel ends with a scroll hint (a mouse mark) naming the next stop (the contact's .again loops back to the start) */
+.panel .next { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; font: 500 12.5px var(--mono); color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.panel .next:hover { color: var(--text); }
+/* contact: the way round to the start. It fades in only once scrolling on will loop (stage.js LOOP_DWELL), so it never promises too early */
+footer.contact .again { position: absolute; left: 50%; bottom: 64px; translate: -50% 0; font: 500 12.5px var(--mono); color: var(--muted); display: flex; gap: 8px; align-items: center; transition-property: opacity, filter, transform, color; }
+footer.contact .again:hover { color: var(--text); }
+/* the scroll hint's mark: a mouse whose wheel rolls down */
+.mouse { position: relative; flex: none; width: 13px; height: 20px; border: 1.5px solid currentColor; border-radius: 7px; opacity: .85; }
+.mouse::after { content: ""; position: absolute; left: 50%; top: 3.5px; width: 2px; height: 4.5px; margin-left: -1px; border-radius: 1px;
+  background: var(--lime); animation: wheel 1.7s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes wheel { 0% { opacity: 0; transform: translateY(-1px); } 25% { opacity: 1; } 75% { opacity: 1; transform: translateY(5px); } 100% { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .mouse::after { animation: none; } }
+.panel.on .again.rv { transition-delay: 1s, 1s, 1s, 0s; }
+@keyframes bob { 50% { transform: translateY(4px); } }
+
+/* nav: the section you are in stays highlighted */
+nav.top ul a.on { color: var(--on-lime); background: var(--lime); }
+
+/* ---------- projects: one shared heading (fixed, stays while the cases change), one case per panel below it ---------- */
+:root { --head-top: max(96px, calc(50vh - 350px)); }   /* the Projects heading sits high, so a 2:1 cover and the text fit above the scroll hint */
+.workhead { position: fixed; left: 0; right: 0; top: var(--head-top); z-index: 1; pointer-events: none; }
+.workhead .head { visibility: hidden; transition-property: opacity, filter, transform, visibility; }
+.workhead.on .head { visibility: visible; }
+.panel.case-p { align-items: flex-start; }
+.panel.case-p > .inner { padding-top: calc(var(--head-top) + 70px); }
+/* image on top (a wide 5:2 banner), text below; still clear of the 3D focus */
+.panel .case { grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; max-width: 740px; padding: 16px;
+  background: color-mix(in srgb, var(--card) 95%, transparent); backdrop-filter: blur(14px); }
+/* cards over the 3D (project cases, Work Philosophy cards, the Endorsements chat) share one surface: a near-solid face
+   (a step lighter than the page on dark), a neutral 1px edge and a resting shadow that lifts it off the building.
+   The two that can be pointed at (cases, principles) share one hover: lift, a lime edge, a deeper shadow; no colour wash.
+   The chat has no hover. --pa: readable accent for text (olive on light, where lime would wash out) · --pa-fill / --pa-on: the filled button */
+[data-theme="dark"] .panel .case, [data-theme="dark"] .stack .principles li, [data-theme="dark"] #words .chat {
+  background: color-mix(in srgb, #2a2d25 95%, transparent); border-color: rgba(255,255,255,.08);
+  box-shadow: 0 2px 6px rgba(0,0,0,.4), 0 28px 70px -10px rgba(0,0,0,.75); }
+[data-theme="light"] .panel .case, [data-theme="light"] .stack .principles li, [data-theme="light"] #words .chat {
+  border-color: #dcdcd6; box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 28px 60px -12px rgba(0,0,0,.18); }
+[data-theme="dark"] .panel .case:hover, [data-theme="dark"] .stack .principles li:hover {
+  border-color: rgba(212,245,60,.9); box-shadow: 0 2px 6px rgba(0,0,0,.4), 0 32px 80px -10px rgba(0,0,0,.8); }
+[data-theme="light"] .panel .case:hover, [data-theme="light"] .stack .principles li:hover {
+  border-color: #b8d630; box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 32px 70px -12px rgba(0,0,0,.24); }
+[data-theme] .stack .principles li::before { display: none; }
+/* principle figure: not an icon but a small working sketch of the point itself (thin lines, mono labels, one accent),
+   the kind of diagram that would sit in the notebook behind it. The number sits small above it */
+.principles .n { font: 600 12px var(--mono); color: var(--faint); letter-spacing: .5px; }
+.principles .fig { display: block; width: 100%; height: auto; margin-top: 14px; color: var(--faint); transition: color .3s; }
+.principles li:hover .fig { color: var(--muted); }
+.principles .fig .af { fill: var(--blue); stroke: none; }
+.principles .fig .dash { stroke-dasharray: 3 3; }
+.principles .fig text { font: 500 9px var(--mono); fill: var(--muted); stroke: none; }
+.stack .principles h4 { margin-top: 18px; }
+.principles h4 .n { font: 600 18px var(--mono); letter-spacing: 0; margin-right: 10px; }   /* the number leads the title */
+.panel.on .principles li.rv:hover { transform: translateY(-4px); }
+/* project cards: the accent is lime (date, Read button, hover edge); olive stands in for lime as text on the light theme */
+[data-theme="dark"] .panel .case { --pa: var(--lime); --pa-fill: var(--lime); --pa-on: var(--on-lime); }
+[data-theme="light"] .panel .case { --pa: #5c7400; --pa-fill: var(--lime); --pa-on: var(--on-lime); }
+[data-theme="dark"] .panel .case:hover { border-color: rgba(212,245,60,.9); }
+[data-theme="light"] .panel .case:hover { border-color: #b8d630; }
+.panel .case:hover h3 a { color: var(--text); }   /* project titles stay put on hover (the edge, button and screens carry it) */
+.stack .principles li:hover h4 { color: var(--text); }   /* Work Philosophy titles stay put on hover too (the edge and lift carry it) */
+/* Accent markers across Projects, Work Philosophy and Endorsements are lime; olive stands in for lime as text on the light theme */
+:root { --mark: var(--lime); --mark-fill: var(--lime); }
+[data-theme="light"] { --mark: #5c7400; --mark-fill: var(--lime); }
+[data-theme] .panel .case .top { color: var(--pa); }
+.workhead .count b { color: var(--mark); }
+.stack .principles .n { color: var(--mark); }
+.stack .principles .fig .af { fill: var(--mark); }
+[data-theme="dark"] .stack .principles h4 { background-image: linear-gradient(90deg, #f4ffd0, #d4f53c); }
+[data-theme="light"] .stack .principles h4 { background-image: linear-gradient(90deg, #1b1b1b, #4d6200); }
+#words .msg .av { background: var(--mark-fill); color: var(--on-lime); }
+[data-theme] .panel .case .more { border-color: var(--pa); color: var(--pa); }
+[data-theme] .panel .case:hover .more { background: var(--pa-fill); border-color: var(--pa-fill); color: var(--pa-on); }
+[data-theme] .panel .case:hover .ph { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }   /* the image frame keeps its resting colour */
+[data-theme] .panel .case:hover .ph.cover-ai, [data-theme] .panel .case:hover .ph.cover-search, [data-theme] .panel .case:hover .ph.cover-mig { border-color: var(--line); }
+[data-theme] .panel .case::before { display: none; }   /* no colour wash on hover */
+.panel .case .ph { aspect-ratio: 2 / 1; min-height: 0; }
+.panel .case .info { padding: 0 8px 4px; }
+.panel .case h3 { font-size: clamp(24px, 2.3vw, 30px); margin: 8px 0 8px; }
+.panel .case .sum { font-size: 16px; }
+.panel .case .more { margin-top: 18px; }
+.panel.on .case.rv:hover { transform: translateY(-4px); }
+
+/* ---------- how I work: label at the top, cards along the bottom, the office from above in between ---------- */
+.panel.stack { align-items: stretch; }
+.panel.stack > .inner { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 150px; }   /* title and cards along the bottom, clear of the scroll hint */
+.stack .principles li { background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(14px); }
+
+/* ---------- endorsements: the chat on the left, the office at night on the right ---------- */
+#words .chat { margin: 0; max-width: 700px; background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(14px); }
+#words .thread { padding: 18px 18px; gap: 14px; }
+#words .msg .bubble { font-size: 14px; }
+/* short screens (laptops at 768px): the chat tightens so the Next hint below it stays clear */
+@media (max-height: 820px) {
+  #words .title { margin-bottom: 14px; }
+  #words .chat .bar { padding: 10px 18px; }
+  #words .thread { padding: 12px 16px; gap: 8px; }
+  #words .msg .bubble { font-size: 13px; line-height: 1.5; padding: 9px 13px; margin-top: 4px; }
+  #words .msg .count { margin-top: 3px; }
+}
+@media (max-height: 820px) and (min-width: 901px) {   /* and the project cards' image gets shorter, clear of the scroll hint */
+  .panel .case .ph { aspect-ratio: 7 / 2; }
+  .panel .case .more { margin-top: 12px; }
+}
+
+/* ---------- contact: centred on Joey's laptop screen ---------- */
+footer.contact.panel { justify-content: center; flex-direction: column; }
+footer.contact h2 { font-size: clamp(40px, 5vw, 68px); }
+
+@media (max-width: 900px) {
+  :root { --gut: 18px; }
+  .panel > .inner { padding-top: 90px; padding-bottom: 30px; }
+  .head { flex-wrap: wrap; gap: 8px; }
+  .panel .case, #words .chat { max-width: none; }
+  .panel .case { grid-template-columns: 1fr; gap: 18px; }
+  .panel .case .ph { aspect-ratio: 16 / 9; }
+  .panel .case .info { padding: 0 8px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .panel .rv, .workhead .head { transition: none !important; filter: none; transform: none; } }
+
+/* accent glows (lime) */
+.links .btn { box-shadow: 0 6px 18px -8px rgba(var(--acc-rgb), .75); }
+.links .btn:hover { box-shadow: 0 12px 26px -10px rgba(var(--acc-rgb), .85); }
+
+/* ---------- case cover: AI 懂買 on mobile (an illustrative mockup, light app UI on the dark card) ---------- */
+.ph.cover-ai { --yp: #6001d2; --yp-2: #7e1fff; --yp-soft: #f1e8ff; display: block; border: 1px solid var(--line); padding: 0;   /* Yahoo purple: the product's own brand colour */
+  background: radial-gradient(70% 90% at 62% 110%, rgba(126, 31, 255, .30), transparent 70%),
+              radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1px) 0 0 / 14px 14px, var(--soft); }
+.cover-ai .phone { position: absolute; left: 50%; top: 22px; width: 270px; height: 595px; translate: 14px 0; padding: 5px;
+  border-radius: 26px; background: #0a0a0a; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 50px -12px rgba(0,0,0,.7); }
+.cover-ai .phone.back { translate: calc(-100% - 14px) 0; }   /* the two screens side by side, same size, 28px apart: welcome left, answer right */
+.cover-ai .scr { height: 100%; border-radius: 21px; overflow: hidden; background: #f6f6f3; color: #1a1a1a;
+  font: 500 8.5px/1.45 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", var(--sans); text-align: left; padding: 0 9px; }
+.cover-ai .bar { display: flex; align-items: center; justify-content: space-between; height: 30px; margin: 0 -9px 8px; padding: 6px 10px 0;
+  background: #fff; border-bottom: 1px solid #ececE7; font-weight: 700; font-size: 9.5px; }
+.cover-ai .bar b { font-size: 13px; font-weight: 500; color: #888; }
+.cover-ai .bar strong { display: flex; align-items: center; color: var(--yp); font-weight: 700; }
+.cover-ai .bar > i { width: 12px; height: 2px; background: #999; box-shadow: 0 -3.5px #999, 0 3.5px #999; }
+.cover-ai .spark { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 2px; rotate: 45deg; background: linear-gradient(135deg, var(--yp-2), var(--yp)); vertical-align: 0; }
+.cover-ai .u { margin: 0 0 7px auto; width: max-content; max-width: 86%; white-space: nowrap; padding: 5px 8px; border-radius: 10px 10px 3px 10px; background: var(--yp); color: #fff; }
+.cover-ai .a { color: #1a1a1a; max-width: 88%; padding: 6px 8px; border-radius: 10px 10px 10px 3px; background: #fff; border: 1px solid #ebebe6; }
+.cover-ai .chips { display: flex; gap: 3px; margin-top: 5px; }
+.cover-ai .chips em { white-space: nowrap; font-style: normal; font-size: 7.5px; padding: 1px 6px; border-radius: 99px; border: 1px solid #d5d5cf; background: #fafaf7; }
+.cover-ai .chips em { color: var(--yp); border-color: #d9c4fb; background: #fff; }
+.cover-ai .chips em:first-child { background: var(--yp-soft); border-color: var(--yp-2); color: var(--yp); }
+.cover-ai h5 { margin: 8px 0 4px; color: #1a1a1a; font-size: 9px; font-weight: 700; }
+.cover-ai .row { display: flex; gap: 5px; margin-right: -9px; }
+.cover-ai .card { flex: 0 0 58px; padding: 4px; border-radius: 7px; background: #fff; border: 1px solid #ebebe6; }
+.cover-ai .card i { display: block; height: 30px; border-radius: 4px; margin-bottom: 4px;
+  background: linear-gradient(160deg, #e9e9e4, #dcdcd5); }
+.cover-ai .card s { display: block; height: 3px; border-radius: 2px; background: #d9d9d3; margin-bottom: 3px; }
+.cover-ai .card s.s2 { width: 65%; }
+.cover-ai .card b { font-size: 8px; color: var(--yp); }
+.cover-ai .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.cover-ai .grid div { height: 70px; border-radius: 6px; background: #fff; border: 1px solid #ebebe6;
+  background-image: linear-gradient(#e6e6e0, #e6e6e0); background-size: 80% 42px; background-position: 50% 5px; background-repeat: no-repeat; }
+.panel .case:hover .cover-ai .phone:not(.back) { translate: 14px -6px; transition: translate .4s cubic-bezier(.2,.7,.2,1); }
+.panel .case:hover .cover-ai .phone.back { translate: calc(-100% - 14px) -6px; }   /* both screens lift together */
+.cover-ai .phone { transition: translate .4s cubic-bezier(.2,.7,.2,1); }
+/* Project 01 cover: a photo of the app in hand (assets/ai-shopping-agent-scene.jpg, 1840 × 1380). Cropped by three values, tunable
+   with ?tune=1: --cz zoom (1 = the photo's width fills the card), --cx / --cy where the crop sits (0% left/top … 100% right/bottom) */
+:root { --cz: 1.5; --cx: 45%; --cy: 50%; }
+.cover-ai .scene { position: absolute; inset: 0; background: url(assets/ai-shopping-agent-scene.jpg?v=2) no-repeat var(--cx) var(--cy) / calc(var(--cz) * 100%) auto #0b0b0a;
+  transition: scale .6s cubic-bezier(.2,.7,.2,1); }
+.panel .case:hover .cover-ai .scene { scale: 1.03; }
+/* Project 02 cover: a laptop on the search results page (assets/search-relevance-cover.jpg, 2000 × 1500, downscaled from the case page photo), same crop knobs */
+.ph.cover-search { display: block; padding: 0; border: 1px solid var(--line); overflow: hidden; background: #000; }
+.cover-search .scene { position: absolute; inset: 0; background: url(assets/search-relevance-cover.jpg?v=2) no-repeat 50% 42% / 135% auto #000;
+  /* one file per screen density, each close to the ~850 css px it is drawn at: a big downscale makes the browser's quick filter jag the laptop's thin edges */
+  background-image: image-set(url(assets/search-relevance-cover-1000.jpg) 1x, url(assets/search-relevance-cover-1500.jpg) 1.5x, url(assets/search-relevance-cover.jpg?v=2) 2x);
+  transition: scale .6s cubic-bezier(.2,.7,.2,1); }
+.panel .case:hover .cover-search .scene { scale: 1.03; }
+/* Project 03 cover: a desk monitor with the migration dashboard (assets/migration-cover*.jpg, 4:3, from design-assets/XDR Pro.jpg) */
+.ph.cover-mig { display: block; padding: 0; border: 1px solid var(--line); overflow: hidden; background: #000; }
+.cover-mig .scene { position: absolute; inset: 0; background: linear-gradient(90deg, #000 14%, transparent 32%, transparent 68%, #000 86%), url(assets/migration-cover.jpg?v=3) no-repeat 50% 60% / 70% auto, #000;
+  background-image: linear-gradient(90deg, #000 14%, transparent 32%, transparent 68%, #000 86%), image-set(url(assets/migration-cover-1000.jpg?v=3) 1x, url(assets/migration-cover-1500.jpg?v=3) 1.5x, url(assets/migration-cover.jpg?v=3) 2x);
+  transition: scale .6s cubic-bezier(.2,.7,.2,1); }
+.panel .case:hover .cover-mig .scene { scale: 1.03; }
+/* real screens: the welcome screen (back) and a real answer (front), cropped from the top like a phone in hand */
+.cover-ai .scr.shot { padding: 0; background: #f6f6f3; }
+.cover-ai .scr.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* the real answer scrolls on hover: the banner only shows the phone's top, so pointing at the card rolls the conversation
+   slowly through that window (follow-up chips, the grouped answer, the first product cards) and rests there;
+   leaving rolls it briskly back to the question */
+.cover-ai .phone:not(.back) .scr.shot img { height: auto; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.panel .case:hover .cover-ai .phone:not(.back) .scr.shot img { transform: translateY(-42%); transition: transform 6s linear .3s; }   /* stops above the app's input bar (at ~92% of the screenshot) */
+@media (prefers-reduced-motion: reduce) { .panel .case:hover .cover-ai .phone:not(.back) .scr.shot img { transform: none; } }
+</style>
+<script>/* palettes.js */
+// Colour scheme for index-3d.html: the original lime (it also pairs with the Yahoo purple on the AI 懂買 cover).
+// One accent plus an olive-tinted neutral ramp. Sets CSS variables on <html> before first paint and exposes
+// window.PALETTE for world.js (canvas + 3D colours).
+(function () {
+  var p = { id: 'lime', name: 'Lime',
+    acc: '#d4f53c', hover: '#e2ff5c', on: '#1b1b1b',
+    bg: '#0e0f0c', soft: '#171914', card: '#1a1c17', text: '#ecede6', muted: '#9b9e93', faint: '#63675c', line: '#272a22',
+    w: { plinth: '#181915', tile: '#23251f', wall: '#30332c', block: '#3a3d35', slab: '#1d1f1a', figure: '#8a8e82' },
+    ui: ['#181a15', '#25281f', '#3a3e33', '#6f7368'] };
+  function rgb(h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return '#' + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0'); }).join(''); }
+
+  var a = rgb(p.acc).join(', '), s = document.documentElement.style;
+  var vars = {
+    '--bg': p.bg, '--soft': p.soft, '--card': p.card, '--text': p.text, '--muted': p.muted, '--faint': p.faint, '--line': p.line,
+    '--lime': p.acc, '--lime-hover': p.hover, '--on-lime': p.on,
+    '--blue': p.acc, '--blue-2': mix(p.acc, p.bg, .15), '--blue-soft': 'rgba(' + a + ', .12)', '--blue-ink': mix(p.acc, '#ffffff', .4),
+    '--violet': mix(p.acc, p.bg, .08), '--pink': mix(p.acc, '#ffffff', .4),
+    '--p-dot': rgb(mix(p.text, p.bg, .15)).join(', '), '--p-idle': rgb(mix(p.muted, p.bg, .45)).join(', '), '--p-hot': a, '--p-glow': a,
+    '--acc-rgb': a,
+  };
+  Object.keys(vars).forEach(function (k) { s.setProperty(k, vars[k]); });
+  p.mate = mix(p.text, p.muted, .45);   // teammates' cursors: a light neutral from the same ramp
+  window.PALETTE = p;
+  try { localStorage.removeItem('pal'); } catch (e) {}   // forget any choice saved by the old switcher
+})();
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-    Test    
+<div id="veil"></div>
+<div id="cursors"></div>
+<div class="scrim all"></div>   <!-- after the cursors, so they blur with the rooms -->
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#" data-go="0">Joey Yang</a>
+  <ul><li><a href="#projects" data-go="1" data-on="1-3">Projects</a></li><li><a href="#principles" data-go="4">Work Philosophy</a></li><li><a href="#contact" data-go="5">Contact</a></li></ul>
+</div></nav>
+
+
+<!-- ① Intro: the whole floor plan -->
+<header class="hero panel" id="top" data-scene="0">
+  <div class="wrap">
+    <h1 class="rv">Raw data in.<br>Real <em>value</em> out.</h1>
+    <p class="lead rv" style="--d:2">I'm Joey (Chiao-Chun Yang), a data scientist building search, RAG and LLM agents, and the data pipelines behind them.<br>4 years shipping them to production.</p>
+    <div class="links rv" style="--d:4">
+      <a class="icon" href="https://github.com/joeyyyang" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+      <a class="icon" href="https://www.linkedin.com/in/%E5%96%AC%E9%88%9E-%E6%A5%8A-a25b63141/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+      <a class="icon" href="mailto:n8224268@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a>
+      <a class="btn" href="#" download>Resume<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></a>
+    </div>
+  </div>
+  <a class="next rv" style="--d:7" href="#projects" data-go="1" aria-label="Scroll to Projects · AI Shopping Agent" title="Projects · AI Shopping Agent">Scroll <i class="mouse" aria-hidden="true"></i></a>
+</header>
+
+<!-- ② Projects: one heading shared by the three case panels, so it stays put while the cases change -->
+<div class="workhead" data-from="1" data-to="3"><div class="inner"><div class="head"><h2 class="title">Projects</h2><div class="count" aria-live="polite"><b>01</b><span>/ 03</span></div></div></div></div>
+
+<!-- ② Projects 1/3: AI Shopping Agent -->
+<section class="panel case-p" id="projects" data-scene="1"><div class="inner">
+  <article class="case rv" style="--d:1">
+      <div class="ph cover-ai" role="img" aria-label="AI 懂買 on a phone held in hand on a dark sofa: the welcome screen, “Hi! 今天想找什麼呢？”, with suggested questions">
+        <div class="scene"></div>
+      </div>
+      <div class="info">
+        <div class="top">Feb 2025 – Oct 2026</div>
+        <h3><a class="stretch" href="project-1-ai-shopping-agent.html">AI Shopping Agent</a></h3>
+        <p class="sum">A conversational shopping agent I took from hackathon idea to full launch. It pays for its own LLM costs, and the rebuilt agent beat the previous version 83% to 12% in blind evaluation.</p>
+        <span class="more">Read <b>→</b></span>
+      </div>
+    </article>
+</div>
+  <a class="next rv" style="--d:6" href="#search" data-go="2" aria-label="Scroll to Projects · Search Relevance" title="Projects · Search Relevance">Scroll <i class="mouse" aria-hidden="true"></i></a>
+</section>
+
+<!-- ② Projects 2/3: Search Relevance (semantic retrieval, then LLM grading) -->
+<section class="panel case-p" id="search" data-scene="2"><div class="inner">
+  <article class="case rv" style="--d:1">
+      <div class="ph cover-search" role="img" aria-label="A laptop showing a product search results page for “iphone 17 pro”">
+        <div class="scene"></div>
+      </div>
+      <div class="info">
+        <div class="top">Oct 2022 – Sep 2025</div>
+        <h3><a class="stretch" href="project-2-search.html">Search Relevance</a></h3>
+        <p class="sum">Making Chinese e-commerce search find what shoppers mean, with four models: semantic retrieval (+2.5 pt CTR), query-to-category (+3.8 pt query CTR), query NER, and offline LLM relevance grading that pushes irrelevant products down.</p>
+        <span class="more">Read <b>→</b></span>
+      </div>
+    </article>
+</div>
+  <a class="next rv" style="--d:6" href="#migration" data-go="3" aria-label="Scroll to Projects · Data Platform Migration" title="Projects · Data Platform Migration">Scroll <i class="mouse" aria-hidden="true"></i></a>
+</section>
+
+<!-- ② Projects 3/3: Data Platform Migration -->
+<section class="panel case-p" id="migration" data-scene="3"><div class="inner">
+  <article class="case rv" style="--d:1">
+      <div class="ph cover-mig" role="img" aria-label="A monitor showing a pipeline migration dashboard: each search pipeline's rewrite, validation, backfill and cutover status">
+        <div class="scene"></div>
+      </div>
+      <div class="info">
+        <div class="top">Sep 2024 – mid 2025</div>
+        <h3><a class="stretch" href="project-3-migration.html">Data Platform Migration</a></h3>
+        <p class="sum">Moved about ten search data pipelines to AWS during a company separation, validated by what each one measures rather than by matching old numbers.</p>
+        <span class="more">Read <b>→</b></span>
+      </div>
+    </article>
+</div>
+  <a class="next rv" style="--d:6" href="#principles" data-go="4" aria-label="Scroll to Work Philosophy" title="Work Philosophy">Scroll <i class="mouse" aria-hidden="true"></i></a>
+</section>
+
+<!-- ③ Work Philosophy: the cowork room from above -->
+<section class="panel stack" id="principles" data-scene="4"><div class="inner">
+  <h2 class="title rv">Work Philosophy</h2>
+  <ol class="principles">
+    <li class="rv" style="--d:1"><svg class="fig" viewBox="0 0 240 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle class="af" cx="14" cy="14" r="2.6"/><circle class="af" cx="34" cy="40" r="2.6"/><circle class="af" cx="22" cy="28" r="2.6"/><circle class="af" cx="52" cy="10" r="2.6"/><circle class="af" cx="58" cy="34" r="2.6"/><circle class="af" cx="42" cy="22" r="2.6"/><circle class="af" cx="74" cy="44" r="2.6"/><circle class="af" cx="78" cy="18" r="2.6"/><path d="M98 6V46M132 6V46"/><path class="dash" d="M98 16H132M98 26H132M98 36H132"/><path d="M144 26H232"/><circle class="af" cx="156" cy="26" r="2.6"/><circle class="af" cx="176" cy="26" r="2.6"/><circle class="af" cx="196" cy="26" r="2.6"/><circle class="af" cx="216" cy="26" r="2.6"/><text x="8" y="60">raw</text><text x="98" y="60">harness</text><text x="190" y="60">product</text></svg><h4><b class="n">01</b>AI Judgment</h4><p>AI looks like magic, but only a harness of evaluation and guardrails makes it a real product.</p></li>
+    <li class="rv" style="--d:2"><svg class="fig" viewBox="0 0 240 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect class="dash" x="6" y="4" width="228" height="44" rx="8"/><path d="M36 26L84 14M36 26L84 38M84 14L132 26M84 38L132 26M132 26L180 14M132 26L180 38M180 14L210 26M180 38L210 26M84 14V38"/><circle class="af" cx="36" cy="26" r="2.6"/><circle class="af" cx="84" cy="14" r="2.6"/><circle class="af" cx="84" cy="38" r="2.6"/><circle class="af" cx="132" cy="26" r="3.4"/><circle class="af" cx="180" cy="14" r="2.6"/><circle class="af" cx="180" cy="38" r="2.6"/><circle class="af" cx="210" cy="26" r="2.6"/><text x="8" y="60">parts</text><text x="206" y="60">whole</text></svg><h4><b class="n">02</b>Systems Thinking</h4><p>A better part isn't a better whole. I look at how the pieces work together before I tune one.</p></li>
+    <li class="rv" style="--d:3"><svg class="fig" viewBox="0 0 240 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28H196"/><path class="dash" d="M196 28H232"/><path d="M12 22V34M196 20V36"/><circle class="af" cx="58" cy="28" r="2.6"/><circle class="af" cx="104" cy="28" r="2.6"/><circle class="af" cx="150" cy="28" r="2.6"/><circle class="af" cx="196" cy="28" r="3.4"/><text x="8" y="56">idea</text><text x="178" y="56">today</text><text x="212" y="16">next</text></svg><h4><b class="n">03</b>End-to-End Ownership</h4><p>I own the whole arc: from the first question to what ships today, and where it should go next.</p></li>
+    <li class="rv" style="--d:4"><svg class="fig" viewBox="0 0 240 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 46H92"/><path d="M18 46V34M36 46V28M54 46V22M72 46V16"/><path class="dash" d="M100 30H170"/><circle cx="200" cy="30" r="20"/><circle cx="200" cy="30" r="11"/><circle class="af" cx="200" cy="30" r="4"/><text x="10" y="60">metrics</text><text x="182" y="62">outcome</text></svg><h4><b class="n">04</b>Product Sense</h4><p>I look past the model to the product, and often raise the ideas that shape what the team builds.</p></li>
+  </ol>
+</div>
+  <a class="next rv" style="--d:6" href="#contact" data-go="5" aria-label="Scroll to Contact" title="Contact">Scroll <i class="mouse" aria-hidden="true"></i></a>
+</section>
+
+<!-- ④ Contact: inside Joey's laptop screen -->
+<footer class="contact panel" id="contact" data-scene="5">
+  <div class="wrap">
+    <h2 class="rv">Let’s build together</h2>
+    <p class="rv" style="--d:1">Open to ML, search and LLM systems roles.</p>
+    <div class="links rv" style="--d:2">
+      <a class="icon" href="https://github.com/joeyyyang" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+      <a class="icon" href="https://www.linkedin.com/in/%E5%96%AC%E9%88%9E-%E6%A5%8A-a25b63141/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+      <a class="icon" href="mailto:n8224268@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a>
+      <a class="btn" href="#" download>Resume<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></a>
+    </div>
+    <a class="mail rv" style="--d:3" href="mailto:n8224268@gmail.com">n8224268@gmail.com</a>
+  </div>
+  <a class="again rv" href="#" data-go="0" aria-label="Scroll to start over" title="Start over">Scroll <i class="mouse" aria-hidden="true"></i></a>
+  <div class="legal wrap"><span>© 2027 Joey Yang</span></div>
+</footer>
+<script>/* fx.js */
+// Interactions shared by the home and case pages.
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+
+  /* ---------- particle field: a drifting "query vector" with lines to its k nearest neighbours (autoplay, no pointer input) ---------- */
+  function Field(canvas, opt) {
+    opt = Object.assign({ density: 1, k: 8, query: true, onBlue: false, link: 110, accent: .45 }, opt || {});
+    var host = canvas.parentElement, ctx = canvas.getContext('2d');
+    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pts = [], visible = true, t = 0;
+    var q = { x: 0, y: 0 };
+    var col = {};
+
+    function readColors() {
+      var cs = getComputedStyle(root);
+      col.dot = opt.onBlue ? '255,255,255' : cs.getPropertyValue('--p-dot').trim();
+      col.idle = opt.onBlue ? '255,255,255' : cs.getPropertyValue('--p-idle').trim();
+    }
+    function dot(a) { return 'rgba(' + col.dot + ',' + a * opt.accent + ')'; } // accent colour, toned down by opt.accent
+    function resize() {
+      W = host.clientWidth; H = host.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(160, (W * H) / 9000) * opt.density);
+      while (pts.length < n) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: Math.random() * 1.4 + .8 });
+      pts.length = n;
+      if (reduce) draw();
+    }
+    function step() {
+      t += 1;
+      q.x = W * (.5 + .36 * Math.sin(t / 300)); q.y = H * (.48 + .3 * Math.sin(t / 190)); // the query point drifts on its own
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.vx *= .985; p.vy *= .985;
+        var sp = Math.abs(p.vx) + Math.abs(p.vy);
+        if (sp < .12) { p.vx += (Math.random() - .5) * .04; p.vy += (Math.random() - .5) * .04; }
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x += W; if (p.x > W) p.x -= W; if (p.y < 0) p.y += H; if (p.y > H) p.y -= H;
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      var L = opt.link, L2 = L * L, i, j, p, o, dx, dy, d2;
+      // faint mesh between nearby particles
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        for (j = i + 1; j < pts.length; j++) {
+          o = pts[j]; dx = p.x - o.x; dy = p.y - o.y; d2 = dx * dx + dy * dy;
+          if (d2 < L2) { ctx.strokeStyle = 'rgba(' + col.idle + ',' + (opt.onBlue ? .16 : .22) * (1 - d2 / L2) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(o.x, o.y); ctx.stroke(); }
+        }
+      }
+      // k nearest neighbours of the query point
+      var near = [];
+      if (opt.query) {
+        near = pts.map(function (p, i) { var dx = p.x - q.x, dy = p.y - q.y; return { i: i, d: dx * dx + dy * dy }; })
+          .sort(function (a, b) { return a.d - b.d; }).slice(0, opt.k);
+        near.forEach(function (n, rank) {
+          var p = pts[n.i];
+          ctx.strokeStyle = dot(.75 - rank * .06); ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]);
+        });
+      }
+      var hit = {}; near.forEach(function (n) { hit[n.i] = 1; });
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        ctx.fillStyle = hit[i] ? dot(1) : 'rgba(' + col.idle + ',' + (opt.onBlue ? .55 : .75) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, hit[i] ? p.r + 1.6 : p.r, 0, 6.283); ctx.fill();
+        if (hit[i]) { ctx.strokeStyle = dot(.25); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, 0, 6.283); ctx.stroke(); }
+      }
+      if (opt.query) { // the query marker
+        ctx.strokeStyle = dot(.9); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(q.x - 13, q.y); ctx.lineTo(q.x - 9, q.y); ctx.moveTo(q.x + 9, q.y); ctx.lineTo(q.x + 13, q.y);
+        ctx.moveTo(q.x, q.y - 13); ctx.lineTo(q.x, q.y - 9); ctx.moveTo(q.x, q.y + 9); ctx.lineTo(q.x, q.y + 13); ctx.stroke();
+      }
+    }
+    function loop() { if (visible) { step(); draw(); } requestAnimationFrame(loop); }
+
+    new ResizeObserver(resize).observe(host);
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(host);
+    new MutationObserver(function () { readColors(); if (reduce) draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    readColors(); resize();
+    if (!reduce) loop();
+  }
+
+  function onScroll(fn) { var busy = false; window.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(function () { fn(); busy = false; }); } }, { passive: true }); fn(); }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('canvas[data-field]').forEach(function (c) {
+      Field(c, { onBlue: c.dataset.field === 'blue', density: parseFloat(c.dataset.density || 1), query: c.dataset.query !== 'off' });
+    });
+
+    var nav = document.querySelector('nav.top'), bar = document.querySelector('.progress');
+    onScroll(function () {
+      if (nav) nav.classList.toggle('scrolled', scrollY > 10);
+      if (bar) { var h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%'; }
+    });
+
+    /* reveal on scroll */
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+    /* ---------- endorsements: all messages show together (the whole chat fades in as one block) ---------- */
+    document.querySelectorAll('.thread .msg').forEach(function (m) {
+      var typing = m.querySelector('.typing'); if (typing) typing.remove();
+      m.classList.add('show');
+    });
+
+    /* ---------- case page: TOC scrollspy + result bars ---------- */
+    var tocLinks = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+    if (tocLinks.length) {
+      var secs = tocLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      onScroll(function () {
+        var on = 0; secs.forEach(function (s, i) { if (s.getBoundingClientRect().top < 140) on = i; });
+        tocLinks.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+      });
+    }
+    var bio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.querySelectorAll('.to').forEach(function (b) { b.style.width = b.dataset.to + '%'; }); bio.unobserve(e.target); } });
+    }, { threshold: .3 });
+    document.querySelectorAll('.bars').forEach(function (b) { bio.observe(b); });
+  });
+})();
+</script>
+<script>/* motion.js */
+// Home page: text and layout motion.
+//  - (the hero headline fades in as a whole, like every section title: .rv, driven by stage.js)
+//  - anything marked [data-blur] fades in out of a blur when it scrolls into view
+//  - the nav floats in as a pill and gains a background once the page scrolls
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('DOMContentLoaded', function () {
+    requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('loaded'); }); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+    document.querySelectorAll('[data-blur]').forEach(function (el) { reduce ? el.classList.add('in') : io.observe(el); });
+  });
+})();
+</script>
+<script>/* stage.js */
+// Home page stage (index-3d.html): the page doesn't scroll. It is a row of fixed panels, one per camera scene.
+// Wheel, arrow keys, swipes and the nav move one panel at a time:
+//   the current text fades out → world.js flies the camera ('stage:go') → as it lands ('stage:arrive') the new text fades in.
+// Going on past the last panel (contact) loops back to the hero: the camera pulls straight out of the laptop to the whole
+// building. It takes a fresh gesture once the contact has been up for LOOP_DWELL, so the inertia that brought you there
+// can't carry you past it. The loop runs one way only: going back from the hero stays put.
+// If the 3D world never answers (no WebGL, CDN down), the text shows after a short wait anyway.
+(function () {
+  var root = document.documentElement;
+  var panels = [].slice.call(document.querySelectorAll('.panel[data-scene]'))
+    .sort(function (a, b) { return a.dataset.scene - b.dataset.scene; });
+  var N = panels.length;
+  var qs = new URLSearchParams(location.search);
+  var byHash = panels.findIndex(function (p) { return '#' + p.id === location.hash; });
+  var cur = qs.get('stop') ? Math.max(0, Math.min(N - 1, +qs.get('stop') - 1)) : Math.max(0, byHash);
+  root.dataset.stage = cur;                         // world.js reads this to start at the same scene
+  var busy = true, fallback = 0, shownAt = 0, LOOP_DWELL = 1000;   // keep in step with .again's transition-delay
+  // a shared heading (Projects) spans a range of panels: it stays on while you move inside the range, only its count changes
+  var heads = [].slice.call(document.querySelectorAll('.workhead'));
+  function inRange(h, i) { return i >= +h.dataset.from && i <= +h.dataset.to; }
+  function headsGo(i) {
+    heads.forEach(function (h) {
+      if (!inRange(h, i)) { h.classList.remove('on'); return; }
+      var k = i - h.dataset.from, n = +h.dataset.to - h.dataset.from + 1, pad = function (x) { return (x < 10 ? '0' : '') + x; };
+      h.querySelector('.count b').textContent = pad(k + 1);
+      h.querySelector('.count').setAttribute('aria-label', 'Case ' + (k + 1) + ' of ' + n);
+    });
+  }
+
+  function mark(i) {
+    root.dataset.stage = i;
+    root.classList.toggle('at-hero', i === 0);
+    document.querySelectorAll('[data-go]').forEach(function (a) {   // data-on="1-4": a link that stays active over a range of panels
+      var r = (a.dataset.on || a.dataset.go).split('-'), lo = +r[0], hi = +(r[1] || r[0]);
+      a.classList.toggle('on', i >= lo && i <= hi);
+    });
+    if (history.replaceState) history.replaceState(null, '', i ? '#' + panels[i].id : location.pathname + location.search);
+  }
+  function show(i) { if (i !== cur) return; clearTimeout(fallback); panels[i].classList.add('on'); shownAt = performance.now();
+    heads.forEach(function (h) { if (inRange(h, i)) h.classList.add('on'); }); busy = false; }
+  function go(i) {
+    i = Math.max(0, Math.min(N - 1, i));
+    if (i === cur && panels[i].classList.contains('on')) return;
+    panels.forEach(function (p) { p.classList.remove('on'); });
+    cur = i; busy = true; mark(i); headsGo(i);
+    dispatchEvent(new CustomEvent('stage:go', { detail: i }));
+    clearTimeout(fallback); fallback = setTimeout(function () { show(i); }, 2400);
+  }
+  function next() {                                 // one panel on; past the contact, round to the hero
+    if (cur < N - 1) go(cur + 1);
+    else if (performance.now() - shownAt >= LOOP_DWELL) go(0);
+  }
+  addEventListener('stage:arrive', function (e) { show(e.detail); });
+  mark(cur); headsGo(cur); fallback = setTimeout(function () { show(cur); }, 4200);   // first load: the world builds itself first
+
+  // wheel / trackpad: one panel per gesture (a gesture ends after a short pause, so trackpad inertia can't skip panels)
+  var acc = 0, last = 0, used = false;
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey) return;                          // pinch-zoom
+    e.preventDefault();
+    var now = performance.now(), gap = now - last; last = now;
+    if (gap > 260) { used = false; acc = 0; }
+    if (busy || used) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 30) { used = true; if (acc > 0) next(); else go(cur - 1); }
+  }, { passive: false });
+
+  addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    var k = e.key;
+    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { e.preventDefault(); if (!busy) next(); }
+    else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); if (!busy) go(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(N - 1); }
+  });
+
+  var ty = null;
+  addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', function (e) {
+    if (ty === null) return; var dy = ty - e.changedTouches[0].clientY; ty = null;
+    if (!busy && Math.abs(dy) > 50) { if (dy > 0) next(); else go(cur - 1); }
+  }, { passive: true });
+
+  // nav links, the TOC and the hero hint carry data-go="N"
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-go]'); if (!a) return;
+    e.preventDefault(); go(+a.dataset.go);
+  });
+  addEventListener('hashchange', function () {
+    var i = panels.findIndex(function (p) { return '#' + p.id === location.hash; }); if (i >= 0) go(i);
+  });
+})();
+</script>
+<script>/* world.js */
+// Home page 3D world (index-3d.html): a four-room floor plan behind the page content.
+// near: product results · left: process / algorithms · far: data pipeline · right: cowork (three-person office).
+// The page is a stage of fixed panels (stage.js): each panel has a camera scene; the camera flies there first, then the text fades in.
+// "Joey" is a named lime cursor that does the work in each scene. Palette: neutral tones + lime only.
+// Built from mockups/scenes.js (the scene lab). Classic script + dynamic import, so the page also works from disk.
+(async function () {
+let THREE, RoundedBoxGeometry;
+try {
+  THREE = await import('three');
+  ({ RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js'));
+} catch (e) { document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;top:40px;left:16px">Could not load three.js from the CDN.</p>'); return; }
+
+const root = document.documentElement;
+const isDark = () => root.getAttribute('data-theme') !== 'light';
+const LIME = new THREE.Color('#d4f53c');
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const V3 = a => new THREE.Vector3(...a);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+
+// ---------- scenes ----------
+// focus: point to look at · dir: direction from focus to camera · dist: camera distance
+// shift: horizontal screen offset (−: focus sits right of centre, leaving the left for text) · drop: vertical offset (+: focus sits
+// below centre, leaving the top for text) · lit: which layer stays lit
+// others: teammates' cursors visible · night: lights down, lamps on · ph: layout placeholders (fractions of the viewport)
+// room: focus / dir / dist are in that room's own coordinates (they rotate and scale with it); no room = world
+const SCENES = [
+  { name: 'Hero', focus: [1.078, -.203, -.922], dir: [1.024, 1.027, 1], dist: 40, shift: -.25, drop: 0, lit: 'all',
+    ph: [[.07, .3, .33, .2, 'headline'], [.07, .53, .3, .1, 'intro text'], [.07, .67, .22, .06, 'links + Resume']] },
+  { name: 'AI Shopping Agent', room: 'prod', focus: [.038, 9.784, -.149], dir: [.801, .334, 1.434], dist: 18.012, shift: -.29, drop: 0, lit: 'interface',   // a low, frontal view of the room
+    ph: [[.06, .22, .3, .5, 'case card 01']] },
+  { name: 'Search Relevance', room: 'proc', focus: [.867, 5.706, -2.125], dir: [.969, 1.07, -.852], dist: 13.406, shift: -.27, drop: 0, lit: 'search',   // both stations: vector retrieval + LLM ranker
+    ph: [[.06, .22, .3, .5, 'case card 02']] },
+  { name: 'Data Platform Migration', room: 'data', focus: [1.732, 2.289, -1.759], dir: [.502, 1.016, 1.593], dist: 18.012, shift: -.31, drop: 0, lit: 'data',
+    ph: [[.06, .22, .3, .5, 'case card 03']] },
+  { name: 'Work Philosophy', room: 'team', focus: [11.88, 4.148, .392], dir: [.295, 1.21, .417], dist: 6.668, shift: 0, drop: .27, lit: 'team', others: 1,
+    ph: [[.06, .08, .3, .1, 'section title'], [.06, .7, .2, .2, 'principle 01'], [.29, .7, .2, .2, 'principle 02'], [.52, .7, .2, .2, 'principle 03'], [.75, .7, .2, .2, 'principle 04']] },
+  { name: 'Let\'s build together', laptop: 1, focus: [0, 0, 0], dir: [0, 0, 1], dist: 1.15, shift: 0, lit: 'team',      // the camera dives into Joey's laptop screen
+    ph: [[.3, .3, .4, .14, 'Let\'s build together'], [.33, .48, .34, .06, 'one line'], [.36, .58, .28, .07, 'links + Resume']] },
+];
+const LAST = SCENES.length - 1;
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.domElement.className = 'world'; document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x000000, 60, 150);
+const camera = new THREE.PerspectiveCamera(34, 1, .1, 400);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, .7); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-10, 26, 14); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0006;
+Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 70 }); scene.add(key);
+key.target.position.set(0, 0, 0); scene.add(key.target);
+const rim = new THREE.DirectionalLight(0xffffff, .45); rim.position.set(16, 8, -12); scene.add(rim);
+
+// materials: registered per layer, so a scene can dim the layers it is not about
+const LAYERS = ['interface', 'algorithm', 'vector', 'ranker', 'data', 'team'];
+const reg = Object.fromEntries(LAYERS.map(l => [l, []]));
+function mat(layer, p = {}, basic) {
+  const m = basic ? new THREE.MeshBasicMaterial(p) : new THREE.MeshStandardMaterial(Object.assign({ roughness: .55, metalness: .05 }, p));
+  m.transparent = true; m.userData.o = p.opacity ?? 1; if (basic) m.toneMapped = false;
+  reg[layer].push(m); return m;
+}
+const mats = {};
+LAYERS.forEach(l => { mats[l] = {
+  slab: mat(l, { roughness: .8 }),
+  block: mat(l, { roughness: .45, metalness: .1 }),
+  accent: mat(l, { color: LIME, emissive: LIME, emissiveIntensity: .3, roughness: .4 }),
+  glow: mat(l, { color: LIME.clone().multiplyScalar(1.2) }, true),
+}; });
+const glow = new THREE.MeshBasicMaterial({ color: LIME.clone().multiplyScalar(1.25) }); glow.toneMapped = false; // never dimmed
+
+const world = new THREE.Group(); scene.add(world);
+let P0 = world;   // where new meshes go: each room's content is built inside its own group
+function rb(w, h, d, m, x, y, z, r = .08, parent = P0) {
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001)), m);
+  mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh;
+}
+function cyl(rt, rbm, h, m, x, y, z, seg = 24, parent = P0) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rbm, h, seg), m);
+  mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh;
+}
+// a rounded plate in the XY plane (screens, phone bodies)
+function plateGeo(w, h, d, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2, curveSegments: 8 });
+  g.translate(0, 0, -d / 2); return g;
+}
+
+// ---------- canvas-drawn UI: symbolic shapes only (no text), neutral tones + lime ----------
+const DEF_PAL = { acc: '#d4f53c', bg: '#0e0f0c', text: '#ecede6', mate: '#c9cbc2',   // lime, if palettes.js is missing
+  w: { plinth: '#181915', tile: '#23251f', wall: '#30332c', block: '#3a3d35', slab: '#1d1f1a', figure: '#8a8e82' },
+  ui: ['#181a15', '#25281f', '#3a3e33', '#6f7368'] };
+const pal = () => window.PALETTE || DEF_PAL;
+function P() {   // canvas colours; `lime` is whatever the palette's accent is
+  const q = pal(); return { bg: q.ui[0], bg2: q.ui[1], line: q.ui[2], muted: q.ui[3], text: q.text, lime: q.acc };
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function fillRR(c, x, y, w, h, r, col) { rr(c, x, y, w, h, r); c.fillStyle = col; c.fill(); }
+function canvasTex(LW, LH, px, draw, layer) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(LW * px); cv.height = Math.round(LH * px);
+  const ctx = cv.getContext('2d'); const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const s = { LW, LH, cv, ctx, tex, draw, scale: px, layer }; canvasList.push(s); return s;
+}
+const canvasList = [];
+// a screen: rounded bezel + canvas face; s.at(lx, ly) gives the world point of a canvas coordinate
+function screenPanel(layer, w, h, LW, draw, o) {
+  const g = new THREE.Group(); g.position.set(o.x, o.y, o.z); g.rotation.set(o.rx || 0, o.ry || 0, 0, 'YXZ'); (o.parent || P0).add(g);
+  const r = o.r ?? .1;
+  const bez = new THREE.Mesh(plateGeo(w + (o.bezel ?? .12), h + (o.bezel ?? .12), o.depth ?? .06, r + .03), o.frameMat || mats[layer].block);
+  bez.castShadow = bez.receiveShadow = true; g.add(bez);
+  const s = canvasTex(LW, LW * h / w, o.px || 2.4, draw, layer);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat(layer, { map: s.tex, color: 0xffffff }, true));
+  face.position.z = (o.depth ?? .06) / 2 + .02; g.add(face);
+  s.g = g; s.w = w; s.h = h;
+  s.at = (lx, ly, dz = .09) => g.localToWorld(V((lx / s.LW - .5) * w, (.5 - ly / s.LH) * h, dz));
+  return s;
+}
+
+// ---------- interface layer (y ≈ 7.7) ----------
+const I = mats.interface, Y1 = 7.725;
+const gProd = new THREE.Group(); world.add(gProd); P0 = gProd;   // room: product results
+
+// ---- room 1 story, laid along the hero camera's diagonal so it reads from the overview: the agent on the left, the shopper
+// on the right, their chat floating above and between them; after the agent's last reply Joey clicks, and the agent
+// hands products from its pile into the basket
+// one 10-second loop; plain rounded blocks in neutral tones, lime marks the agent (a glowing star) and what it hands over
+const figureI = mat('interface', { roughness: .5 });   // the shopper: same neutral as the people in the cowork room
+const seg = (T, a, b) => clamp((T - a) / (b - a));      // 0 → 1 as T goes from a to b
+const RC = V(.3, 0, -.1);                                // the room's centre in gProd's coordinates
+const UA = V(Math.SQRT1_2, 0, -Math.SQRT1_2), VA = V(Math.SQRT1_2, 0, Math.SQRT1_2);   // screen-right and toward the camera, in the hero view
+const SHIFT = .8;                                        // the whole layout sits this far right of the room's centre (the shopper's side had room to spare)
+const AT = (a, b, y) => RC.clone().addScaledVector(UA, a + SHIFT).addScaledVector(VA, b).setY(Y1 + y);
+// one line (b = 0) carries Joey, the pile with the agent above it, the chat overhead and the shopper; the truck runs parallel in front
+const FACE = Math.PI / 4;                                // rotation that turns a +z face toward the hero camera
+
+// the agent: a glowing four-pointed star, facing the camera, with a soft halo and a lime light on the floor
+const AGENT = AT(-3.4, 1, 2.3);   // right above the product pile (its top face ≈ 1.68), like the catalogue's brain
+function starGeo(R, k, d) {                              // four points joined by inward curves; k pulls the waist in
+  const s = new THREE.Shape(); s.moveTo(0, R);
+  [[R, 0], [0, -R], [-R, 0], [0, R]].forEach(([x, y], i) => { const c = [[1, 1], [1, -1], [-1, -1], [-1, 1]][i]; s.quadraticCurveTo(c[0] * k, c[1] * k, x, y); });
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .04, bevelSize: .03, bevelSegments: 3, curveSegments: 16 });
+  g.translate(0, 0, -d / 2); return g;
+}
+const agent = new THREE.Mesh(starGeo(.36, .05, .1), I.glow); agent.position.copy(AGENT); agent.rotation.y = FACE; P0.add(agent);
+const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.35, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const haloMat = mat('interface', { map: haloTex, color: LIME, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }, true);
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), haloMat); halo.position.copy(AGENT); P0.add(halo);
+const agentLight = new THREE.PointLight(LIME, 0, 4, 1.6); agentLight.position.copy(AGENT); P0.add(agentLight);
+
+// the shopper: standing, turned toward the agent, phone in hand
+const shopper = new THREE.Group(); shopper.position.copy(AT(3, 0, 0)); shopper.rotation.y = -3 * Math.PI / 4; shopper.scale.setScalar(1.15 / .82); P0.add(shopper);   // faces straight away from the hero camera, phone in the left hand; same world size as the cowork room's people (their room 1.15, this one .82)
+{ const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .42, 6, 14), figureI); body.position.y = .41;   // body and head as in person()
+  body.castShadow = true; shopper.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), figureI); head.position.set(.03, .95, .05);   // tipped toward the phone
+  head.castShadow = true; shopper.add(head); }
+// Joey: the same lime figure as in the cowork room, standing by the pile like a floor manager
+const joeyP = new THREE.Group(); joeyP.position.set(.3, Y1, -.1); joeyP.rotation.y = FACE; joeyP.scale.setScalar(1.15 / .82); P0.add(joeyP);   // in the middle of the room (the room's placing point), facing the hero camera
+{ const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .42, 6, 14), I.accent); body.position.y = .41; body.castShadow = true; joeyP.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), I.accent); head.position.y = .97; head.castShadow = true; joeyP.add(head); }
+// a ball hand (no arm); the baton swings to direct the agent and to send the truck off
+// Joey faces the camera, so their right is the screen's left: the right hand holds the baton, the left hangs at the body's middle
+const ballHand = (g, y) => { const h = new THREE.Mesh(new THREE.SphereGeometry(.075, 16, 12), I.accent); h.position.y = y; h.castShadow = true; g.add(h); return h; };
+const baton = new THREE.Group(); baton.position.set(-.3, .66, .06); joeyP.add(baton);
+ballHand(baton, .02);
+const wand = new THREE.Group(); baton.add(wand); cyl(.032, .032, .42, I.glow, 0, .3, 0, 12, wand);   // the lit wand, out of the hand; it grows out when Joey arrives in the room
+ballHand(joeyP, .41).position.x = .27;                                                       // the left hand
+const WAVES = [[1.1, 2], [3.5, 4.4], [6, 6.9]];                                             // the two replies, then the dispatch
+// the phone: just a lime rectangle held at a slant in a ball hand below the shopper's face, turned up toward their eyes:
+// they are looking at it, not showing it
+const phoneG = new THREE.Group(); phoneG.position.set(.28, .66, .12); shopper.add(phoneG);   // below the face, in the left hand
+{ const zf = V(.03 - .28, .3, .05 - .12).normalize(), xs = V(0, 1, 0).cross(zf).normalize(), yu = zf.clone().cross(xs);   // face toward the eyes, long side up
+  phoneG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xs, yu, zf)); }   // tipped back at a slant, held portrait
+rb(.14, .24, .02, I.glow, 0, 0, 0, .02, phoneG);
+{ const hand = new THREE.Mesh(new THREE.SphereGeometry(.075, 16, 12), figureI); hand.position.set(0, -.11, -.04); hand.castShadow = true; phoneG.add(hand); }   // a ball hand holding the phone's lower end
+
+// the chat, above and between them: plain bubbles with text placeholders. The shopper's are the shopper's grey with light
+// grey text lines and lean right; the agent's are lime with pale lime text lines (a step brighter than the bubble) and lean left. New bubbles appear at the bottom and push the
+// earlier ones up; only the last three stay
+const userLineMat = mat('interface', { roughness: .5 }), agentLineMat = mat('interface', { roughness: .5 });
+const bubbleColours = () => { const q = pal(); userLineMat.color.set(q.mate || '#c9cbc2'); agentLineMat.color.set(q.acc).lerp(new THREE.Color('#ffffff'), .55);
+  [userLineMat, agentLineMat].forEach(m => { m.emissive.copy(m.color); m.emissiveIntensity = .45; }); };   // a little self-light keeps the lines pale in the dark room
+bubbleColours();
+function bubble(user) {
+  const g = new THREE.Group(); g.rotation.y = FACE; P0.add(g);
+  const W = user ? 1.7 : 2, H = user ? .78 : 1, m = user ? figureI : I.accent, lineM = user ? userLineMat : agentLineMat;
+  const b = new THREE.Mesh(plateGeo(W, H, .08, .3), m); b.castShadow = true; g.add(b);
+  const tail = rb(.22, .22, .08, m, (user ? 1 : -1) * (W / 2 - .3), -H / 2, 0, .02, g); tail.rotation.z = Math.PI / 4;
+  const lines = user ? [[1.15, .12], [.75, -.1]] : [[1.45, .24], [1.2, 0], [.8, -.24]];
+  lines.forEach(([w, y]) => rb(w, .09, .02, lineM, -W / 2 + .22 + w / 2, y, .055, .045, g));
+  g.scale.setScalar(.001); return { g, h: H };
+}
+const CHAT = [[1, .3], [0, 1.4], [1, 2.7], [0, 3.8]].map(([user, at]) => Object.assign({ user, at }, bubble(user)));
+const CHAT_Y = 2.6, CHAT_GAP = .22, CLICK_AT = 4.8;
+
+// the products: a pile beside the agent; after the click a truck carries two of them to the basket beside the shopper
+const PILE = [];
+for (let l = 0; l < 3; l++) { const n = 3 - l, o = (n - 1) / 2;       // a stepped heap: 3×3, then 2×2, then one on top
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) PILE.push(AT(-3.4, 1, .28 + l * .56).add(V((i - o) * .6, 0, (j - o) * .6))); }   // the grid runs with the floor tiles
+const goods = PILE.map(p => { const m = rb(.55, .55, .55, I.block, p.x, p.y, p.z, .1); return m; });   // square to the floor
+const BASKET = shopper.position.clone().add(V(0, 0, 1.3)), PICKS = [13, 12];   // straight in front of the shopper, push bar toward them
+const Lg1 = mat('interface', { roughness: .5 });   // a mid grey (set in theme), like room 2's frames
+const padMat = mat('interface', { roughness: .5 });   // a grey darker than Lg1 (set in theme): the landing pad's ring and H
+{ const bk = new THREE.Group(); bk.position.copy(BASKET); bk.rotation.y = -Math.PI / 2; P0.add(bk);   // square to the floor, turned 90° clockwise (seen from above); a shopping trolley: raised basket, legs, four small lime wheels, a lime push bar toward the shopper
+  rb(1.3, .05, .85, I.block, 0, .32, 0, .02, bk);
+  [-.42, .42].forEach(z => rb(1.3, .45, .04, I.block, 0, .55, z, .02, bk));
+  [-.65, .65].forEach(x => rb(.04, .45, .85, I.block, x, .55, 0, .02, bk));
+  [-.55, .55].forEach(x => [-.34, .34].forEach(z => { rb(.05, .25, .05, I.block, x, .19, z, .02, bk);
+    const w = cyl(.07, .07, .04, I.accent, x, .07, z, 16, bk); w.rotation.x = Math.PI / 2; }));   // axles across the trolley, so the wheels roll along its length
+  [-.36, .36].forEach(z => rb(.04, .22, .04, I.block, -.71, .86, z, .02, bk));                 // the push bar sits on a short end, so the trolley runs long
+  rb(.05, .05, .85, I.accent, -.71, .97, 0, .025, bk); }
+const SLOTS = [-.31, .31].map(z => BASKET.clone().add(V(0, 0, z)).setY(Y1 + .62));   // side by side along the trolley's length, square, on its floor
+
+// the delivery truck: a cab pulling a flatbed, parked by the pile; it takes the picked products along a straight run in front of
+// the chat to the basket, vanishes there and reappears at the start (forward is its local +z; two cargo slots on the flatbed; four round lime wheels, no trim)
+const ROUTE = new THREE.LineCurve3(AT(-3.4, 2.5, 0), AT(2.1, 2.5, 0));               // a straight run: in front of the pile → in front of the trolley
+const cart = new THREE.Group(); P0.add(cart);
+rb(.7, .1, 1.24, I.block, 0, .27, -.25, .04, cart);                                       // the flatbed
+rb(.66, .5, .44, I.block, 0, .45, .62, .09, cart);                                        // the cab
+rb(.52, .18, .03, I.slab, 0, .55, .845, .03, cart);                                       // windscreen, facing forward
+const wheels = [];                                                                         // four round wheels, faces to the sides
+[-.34, .34].forEach(x => [-.58, .58].forEach(z => { const h = new THREE.Group(); h.position.set(x, .1, z); cart.add(h);
+  const w = cyl(.1, .1, .05, I.accent, 0, 0, 0, 24, h); w.rotation.z = Math.PI / 2; wheels.push(h); }));
+const CARGO = [-.56, .05], CART_LEN = ROUTE.getLength();                                   // two products ride on the flatbed
+const cartSlot = j => V(0, .6, CARGO[j]).applyAxisAngle(V(0, 1, 0), cart.rotation.y).add(cart.position);
+function poseCart(u) {
+  cart.position.copy(ROUTE.getPointAt(u)); const d = ROUTE.getTangentAt(u); cart.rotation.y = Math.atan2(d.x, d.z);
+  wheels.forEach(h => { h.rotation.x = u * CART_LEN / .1; });
+}
+poseCart(0);
+const LOAD_AT = [5.1, 5.6], DRIVE = [6.3, 8], UNLOAD_AT = [8.1, 8.4];
+// drone delivery (USE_TRUCK = false): instead of the truck, a small grey drone takes off from its pad in the front corner, picks up
+// the two products from the pile, carries them over the room to the trolley, drops them in and flies home. Set USE_TRUCK = true to go back.
+const USE_TRUCK = false, trailMats = [];
+const PAD = V((6 - 4) / .82 + .3, Y1, (6 - 4) / .82 - .1), REST = PAD.clone().setY(Y1 + .24), HANG = .56, HZ = [-.31, .31];   // HZ: where each product hangs under the drone (like SLOTS)
+const pmid = PILE[PICKS[0]].clone().add(PILE[PICKS[1]]).multiplyScalar(.5), GRAB = pmid.setY(Math.max(PILE[PICKS[0]].y, PILE[PICKS[1]].y) + HANG + .08);
+const DROP = SLOTS[0].clone().add(SLOTS[1]).multiplyScalar(.5).add(V(0, HANG + .06, 0)), up = (v, h) => v.clone().add(V(0, h, 0));
+const cr = pts => new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+const D_OUT = cr([REST, up(REST, 1.3), up(GRAB, 1), GRAB]), D_CARRY = cr([GRAB, up(GRAB, .7), AT(.6, 3.4, 2.7), up(DROP, .6), DROP]), D_BACK = cr([DROP, up(DROP, .9), up(REST, 1.3), REST]);
+const DRONE_T = { out: [3.8, 5.2], grab: [5.2, 5.5], carry: [5.5, 7.6], drop: [7.6, 7.9], back: [7.9, 9.4] };
+const DS = 1.4, drone = new THREE.Group(); P0.add(drone); const rotors = [];   // DS: the drone's size
+rb(.46, .1, .46, Lg1, 0, 0, 0, .04, drone); rb(.2, .05, .2, I.accent, 0, .07, 0, .02, drone);   // body, a lime cap
+[[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const arm = rb(.62, .04, .06, Lg1, a * .22, 0, b * .22, .02, drone); arm.rotation.y = -a * b * Math.PI / 4;
+  const r = new THREE.Group(); r.position.set(a * .43, .06, b * .43); drone.add(r); cyl(.04, .04, .06, Lg1, 0, -.02, 0, 12, r);
+  rb(.42, .015, .05, I.block, 0, .02, 0, .01, r); rotors.push(r); });   // four motors with two-blade props
+HZ.forEach(z => rb(.03, .14, .03, Lg1, 0, -.12, z / DS, .01, drone));   // two short hooks the products hang from
+drone.position.copy(REST); drone.scale.setScalar(DS);
+if (!USE_TRUCK) cart.visible = false;
+const doorMat = mat('interface', { roughness: .5 });   // the door frame: the same mid grey as the shelves (set in theme)
+function animProd(t) {
+  const T = t % 10;
+  // the agent hovers (no spin), and pulses before each of its replies
+  const think = CHAT.some(c => !c.user && T > c.at - .7 && T < c.at) ? 1 : 0;
+  agent.position.y = AGENT.y + Math.sin(t * 1.4) * .06;
+  agent.scale.setScalar(1 + think * Math.sin(t * 14) * .06);
+  halo.position.copy(agent.position); halo.quaternion.copy(camera.quaternion);              // the halo always faces the camera
+  halo.scale.setScalar(1 + think * .15 + Math.sin(t * 2) * .05);
+  agentLight.position.copy(agent.position); agentLight.intensity = 5 * cur.w.interface * (1 + think * .5);
+  // Joey's baton stays raised; during each beat it swings in and out
+  const wave = WAVES.reduce((a, [w0, w1]) => Math.max(a, Math.sin(Math.PI * seg(T, w0, w1))), 0);
+  // on arriving, the right hand rises from the body's middle (where the walking Joey's hands are), then the wand grows out of it
+  const since = joeyHere('prod') ? t - joeyArrived : 0, raise = ease(clamp(since / .45)), grow = ease(clamp((since - .3) / .5));
+  baton.position.set(-.27 - .03 * raise, .41 + .25 * raise, .06 * raise);
+  baton.rotation.z = raise * (.4 + wave * (.35 + Math.sin(t * 10) * .3));   // leans out to Joey's right
+  wand.scale.y = Math.max(.001, grow);
+  // chat: each bubble pops in at the bottom; later ones lift it by their height; the fourth pushes the first away
+  const out = 1 - seg(T, 8.6, 9.2);
+  CHAT.forEach((c, i) => {
+    const later = CHAT.slice(i + 1), lift = later.reduce((a, d) => a + ease(seg(T, d.at, d.at + .4)) * (d.h + CHAT_GAP), 0);
+    const gone = later.length >= 3 ? seg(T, later[2].at, later[2].at + .4) : 0;
+    c.g.position.copy(AT((c.user ? .7 : -.7) - .4, .3, CHAT_Y + c.h / 2 + lift)).add(V(0, Math.sin(t * 1.6 + i) * .03, 0));
+    c.g.scale.setScalar(Math.max(.001, ease(seg(T, c.at, c.at + .3)) * out * (1 - gone)));
+  });
+  // the truck: waits by the pile, drives straight to the basket, shrinks away there, and grows back at the start (like the products)
+  // the drone: out to the pile, a short hover to pick up, the carry, a hover to drop, home; props spin while it is off the pad
+  const dPos = u => { const D = DRONE_T, e = (a) => ease(seg(u, a[0], a[1]));
+    return u < D.out[0] || u >= D.back[1] ? REST.clone() : u < D.out[1] ? D_OUT.getPointAt(e(D.out)) : u < D.grab[1] ? GRAB.clone() : u < D.carry[1] ? D_CARRY.getPointAt(e(D.carry)) : u < D.drop[1] ? DROP.clone() : D_BACK.getPointAt(e(D.back)); };
+  { const p = dPos(T), q = dPos(T + .08), fly = seg(T, 3.5, 3.8) * (1 - seg(T, 9.4, 9.7));
+    drone.position.copy(p).add(V(0, fly * Math.sin(t * 3) * .03, 0)); drone.rotation.set((q.z - p.z) * 1.2, 0, -(q.x - p.x) * 1.2);   // leans into its motion
+    rotors.forEach((r, i) => { r.rotation.y += fly * .9 * (i % 2 ? 1 : -1); });
+  }
+  if (USE_TRUCK) poseCart(T < 9.4 ? ease(seg(T, DRIVE[0], DRIVE[1])) : 0);
+  if (USE_TRUCK) cart.scale.setScalar(Math.max(.001, T < 8.9 ? 1 : T < 9.4 ? 1 - seg(T, 8.9, 9.05) : seg(T, 9.6, 9.75)));   // quick pop out and in
+  // products: after the click the picked ones light up and hop onto the cart, ride it, hop into the basket,
+  // then fade and reappear on the pile for the next loop
+  const hop = (m, a, b, f, h) => m.position.lerpVectors(a, b, f).add(V(0, Math.sin(Math.PI * f) * h, 0));
+  goods.forEach((m, k) => {
+    const j = PICKS.indexOf(k); if (j < 0) return;
+    if (!USE_TRUCK) {   // lifted from the pile by the drone, carried, dropped into the trolley
+      const D = DRONE_T, hang = drone.position.clone().add(V(0, -HANG, HZ[j]));
+      m.material = T > D.grab[0] - .3 && T < 9.5 ? I.accent : I.block;
+      let sc = 1;
+      if (T < D.grab[0]) m.position.copy(PILE[k]);
+      else if (T < D.grab[1]) m.position.lerpVectors(PILE[k], hang, ease(seg(T, D.grab[0], D.grab[1])));
+      else if (T < D.drop[0]) m.position.copy(hang);
+      else if (T < D.drop[1]) m.position.lerpVectors(hang, SLOTS[j], ease(seg(T, D.drop[0], D.drop[1])));
+      else if (T < 9.5) { m.position.copy(SLOTS[j]); sc = 1 - seg(T, 9.1, 9.5); }
+      else { m.position.copy(PILE[k]); sc = seg(T, 9.55, 9.95); }
+      m.rotation.set(0, 0, 0); m.scale.setScalar(Math.max(.001, sc));
+      return;
+    }
+    const sl = LOAD_AT[j], su = UNLOAD_AT[j];
+    m.material = T > sl - .3 && T < 9.5 ? I.accent : I.block;
+    let sc = 1;
+    if (T < sl) m.position.copy(PILE[k]);
+    else if (T < sl + .45) hop(m, PILE[k], cartSlot(j), ease(seg(T, sl, sl + .45)), 1);
+    else if (T < su) m.position.copy(cartSlot(j));
+    else if (T < su + .4) hop(m, cartSlot(j), SLOTS[j], ease(seg(T, su, su + .4)), .8);
+    else if (T < 9.5) { m.position.copy(SLOTS[j]); sc = 1 - seg(T, 9.1, 9.5); }
+    else { m.position.copy(PILE[k]); sc = seg(T, 9.55, 9.95); }
+    m.rotation.y = T >= sl + .45 && T < su ? cart.rotation.y : 0;
+    m.scale.setScalar(Math.max(.001, sc));
+  });
+}
+
+// ---------- algorithm layer (y ≈ 4.2) ----------
+const A = mats.algorithm, Vm = mats.vector, R = mats.ranker;
+const gProc = new THREE.Group(); world.add(gProc); P0 = gProc;   // room: process / algorithms
+// ---- room 2: the search engine as a production line, and Joey at its control desk
+// ① a query comes in · ② the retrieval hopper lets only the nearest products through · ③ the grader lamp scores them
+// (offline, above the line) · ④ the gate pushes the ones under the threshold into the reject bin · ⑤ the rest line up by score
+// Joey pulls the lever: the gate's threshold moves, and with it how many products make it through. One 10-second loop (lineT).
+const PF = 4.225;
+const line = new THREE.Group(); line.position.set(-.35, PF, -.8 - .5 / .88); P0.add(line);   // runs along the floor grid (the hero view: upper left → lower right); -.5 / .88: half a floor tile toward the far (upper-right) wall, off the doorway into room 1
+const BT = .81, IY = BT + .2, BL = 3.33;   // belt top, the height of a product's centre on it, half the belt's length (one tile shorter than 3.9)
+const Lg = mat('algorithm', { color: 0x8a8e82, roughness: .5 });   // light grey for the machine's frames (rails, arch, gantry, gate), so the line reads against the dark floor
+[-2.85, -.85, 1.15, 2.85].forEach(x => [-.42, .42].forEach(z => rb(.12, .72, .12, A.block, x, .36, z, .03, line)));
+rb(2 * BL, .14, 1.1, A.slab, 0, .73, 0, .05, line);
+[-.57, .57].forEach(z => rb(2 * BL, .08, .06, Lg, 0, .84, z, .02, line));
+const slats = Array.from({ length: 20 }, () => rb(.06, .02, 1, A.block, 0, .81, 0, .01, line));
+// ① intake: an arch over the start of the belt
+rb(.4, .12, 1.4, Lg, -2.85, 1.66, 0, .04, line); [-.64, .64].forEach(z => rb(.4, .86, .1, Lg, -2.85, 1.2, z, .03, line));   // narrow: .4 along the belt, a little in from its end so the inset far-left wall does not hide it
+const query = rb(.32, .32, .32, A.accent, -2.9, IY, 0, .07, line);
+// ② retrieval hopper: a glass funnel heaped with products
+const HX = -1.75, HB = 1.75, HR = .7, HD = .85;   // hopper x, height of its spout, its radius and depth
+const glass = mat('vector', { roughness: .2, opacity: .4, side: THREE.DoubleSide, depthWrite: false });
+const hop = new THREE.Mesh(new THREE.CylinderGeometry(HR, .16, HD, 28, 1, true), glass); hop.position.set(HX, HB + HD / 2, 0); line.add(hop);
+const hopRim = new THREE.Mesh(new THREE.TorusGeometry(HR, .035, 8, 40), Lg); hopRim.rotation.x = Math.PI / 2; hopRim.position.set(HX, HB + HD, 0); line.add(hopRim);
+[-HR - .06, HR + .06].forEach(z => rb(.1, HB + HD, .1, Lg, HX, (HB + HD) / 2, z, .03, line));
+{   // make the funnel read: grey ribs down its sides and a ring at the spout
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, A = V(HX + Math.cos(a) * HR, HB + HD, Math.sin(a) * HR), B = V(HX + Math.cos(a) * .16, HB, Math.sin(a) * .16);
+    const rib = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, A.distanceTo(B), 8), Lg); rib.position.copy(A).add(B).multiplyScalar(.5);
+    rib.quaternion.setFromUnitVectors(V(0, 1, 0), A.clone().sub(B).normalize()); line.add(rib); }
+  const spout = new THREE.Mesh(new THREE.TorusGeometry(.16, .03, 8, 28), Lg); spout.rotation.x = Math.PI / 2; spout.position.set(HX, HB, 0); line.add(spout); }
+const heapGeo = new RoundedBoxGeometry(.26, .26, .26, 2, .05), heap = [];   // fewer, chunkier products in the funnel
+for (let k = 0; k < 11; k++) {
+  const h = .4 + Math.random() * .4, rMax = .16 + h / HD * (HR - .16) - .2, a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * rMax;
+  const m = new THREE.Mesh(heapGeo, Vm.block); m.position.set(HX + Math.cos(a) * r, HB + h, Math.sin(a) * r); m.rotation.set(a, a * 2, 0);
+  m.castShadow = true; m.userData.home = m.position.clone(); line.add(m); heap.push(m);
+}
+// ③ grader: a lamp on a gantry, shining down on the belt
+const GX = .15;
+[-.78, .78].forEach(z => rb(.12, 2.6, .12, Lg, GX, 1.3, z, .03, line)); rb(.14, .14, 1.7, Lg, GX, 2.6, 0, .03, line);
+const grader = rb(.45, .45, .45, R.accent, GX, 2.25, 0, .1, line);
+const beamMat = mat('ranker', { color: LIME, emissive: LIME, emissiveIntensity: .6, opacity: .12, side: THREE.DoubleSide, depthWrite: false });
+const beam = new THREE.Mesh(new THREE.ConeGeometry(.6, 1.1, 28, 1, true), beamMat); beam.position.set(GX, 1.5, 0); line.add(beam);
+// ④ gate: a lime bar across the belt at the threshold; a paddle pushes rejects into the bin behind the belt
+const GTX = 1.65;
+[-.78, .78].forEach(z => rb(.12, 2.4, .12, Lg, GTX, 1.2, z, .03, line));
+const gateBar = rb(.1, .1, 1.5, R.glow, GTX, 2, 0, .04, line);
+const paddle = rb(.5, .36, .08, A.block, GTX, IY, .62, .03, line);   // on the near side: it shoves rejects to the far side
+const BIN = V(GTX, 0, -1.35);
+rb(1, .05, .7, A.block, BIN.x, .025, BIN.z, .02, line);
+[-.33, .33].forEach(z => rb(1, .45, .05, A.block, BIN.x, .23, BIN.z + z, .02, line));
+[-.48, .48].forEach(x => rb(.05, .45, .7, A.block, BIN.x + x, .23, BIN.z, .02, line));
+// ⑤ exit tray: slots across the end of the belt, best first
+const TRAY_X = 3.6, TRAY_L = 2.5 + 1 / .88, TRAY_Z = 1.25 - TRAY_L / 2, slotZ = r => TRAY_Z - .9 + r * .45;   // one floor tile longer than it was, grown toward the far (upper-right) wall: its near end stays put; TRAY_Z: its centre (the slots centre on it)
+rb(.7, .08, TRAY_L, A.slab, TRAY_X, .78, TRAY_Z, .03, line); rb(.12, .74, .12, A.block, TRAY_X, .37, TRAY_Z, .03, line);
+// the products that make it out of the hopper, each with a score bar that grows once the grader has seen it
+const SCORES = [.92, .38, .74, .55, .84, .25];
+const barGeo = new THREE.BoxGeometry(.07, 1, .07).translate(0, .5, 0);
+const items = SCORES.map(() => {
+  const m = rb(.4, .4, .4, Vm.block, HX, HB, 0, .08, line);
+  const bar = new THREE.Mesh(barGeo, R.block); bar.position.y = .24; bar.scale.y = .001; m.add(bar);
+  return { m, bar, dec: {} };
+});
+// the control desk, behind the line (on its far side, as far from it as it used to stand in front): a lever (its lime knob is what Joey drags) and two dials
+const DSIDE = -1;                                       // which side of the line the desk is on: -1 the far side, 1 the camera side
+const DESK = V(.55, PF, -.8 - .5 / .88 + DSIDE * 2.3), PIVOT = DESK.clone().add(V(-.3, .98, 0)), LEVER = .62;
+rb(1.4, .9, .7, A.block, DESK.x, PF + .45, DESK.z, .06); rb(1.44, .05, .74, Lg, DESK.x, PF + .92, DESK.z, .02);
+cyl(.12, .14, .08, A.slab, PIVOT.x, PIVOT.y, PIVOT.z, 20);
+const lever = new THREE.Group(); lever.position.copy(PIVOT); P0.add(lever);
+cyl(.03, .03, LEVER, A.block, 0, LEVER / 2, 0, 10, lever);
+const handle = new THREE.Mesh(new THREE.SphereGeometry(.11, 20, 14), R.glow); handle.position.y = LEVER; lever.add(handle);
+const dials = [-.14, .16].map(z => cyl(.09, .09, .07, A.accent, DESK.x + .3, PF + .98, DESK.z + z, 18));
+let leverA = 0;                                        // lever angle: + leans it toward Joey (for show: the threshold stays put)
+// Joey the engineer: the same lime figure as in room 1 (same world size), standing on the desk's side away from the line, facing it;
+// one ball hand holds the lever at its middle (it leans toward them as they lean back), the other presses a button on the desk
+const joeyE = new THREE.Group(); joeyE.position.set(PIVOT.x + .1, PF, DESK.z + DSIDE * .62); joeyE.rotation.y = DSIDE > 0 ? Math.PI : 0; joeyE.scale.setScalar(1.15 / .88); P0.add(joeyE);
+{ const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .42, 6, 14), A.accent); body.position.y = .41; body.castShadow = true; joeyE.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), A.accent); head.position.y = .97; head.castShadow = true; joeyE.add(head); }
+const BUTTON = dials[DSIDE < 0 ? 0 : 1].position.clone().add(V(0, .035, 0));   // the top of the desk's button nearer Joey: their other hand presses it
+const handE = [0, 1].map(() => { const h = new THREE.Mesh(new THREE.SphereGeometry(.0915, 16, 12), A.accent); h.castShadow = true; P0.add(h); return h; });   // [lever, button]; the walking Joey's hand size
+const thrOf = a => .5 + a * .6;
+const leverTip = a => gProc.localToWorld(PIVOT.clone().add(V(0, LEVER * Math.cos(a), DSIDE * LEVER * Math.sin(a))));
+
+function animProc(t) {
+  const T = t % 10, loop = Math.floor(t / 10), v = 1.3, thrS = thrOf(0);   // the threshold stays put (the lever only moves for show), so every loop sorts the same four
+  // Joey pulls the lever toward themself, holds it, then pushes it back, on the line's own loop (so it moves in every view)
+  leverA = joeyHere('proc') ? ease(seg(T, 4.4, 5.4)) * (1 - ease(seg(T, 7, 7.8))) * .45 : 0;   // the lever rests while Joey is away
+  joeyE.rotation.x = DSIDE * leverA * .25;                       // leans back with the pull
+  handE[0].position.copy(PIVOT).add(V(0, LEVER / 2 * Math.cos(leverA), DSIDE * (LEVER / 2 * Math.sin(leverA) + .08)));   // on the lever's middle, on Joey's side
+  const press = Math.max(Math.sin(Math.PI * seg(T, 1.6, 2)), Math.sin(Math.PI * seg(T, 8.4, 8.8)));   // two presses a loop, away from the lever pull
+  handE[1].position.copy(BUTTON).add(V(0, .09 + .1 * (1 - press), 0));
+  handE.forEach(h => h.visible = joeyE.visible);
+  lever.rotation.x = DSIDE * leverA; dials.forEach((d, k) => d.rotation.y = t * (k ? -.7 : .5));
+  gateBar.position.y = IY + .24 + thrS;                 // a bar that reaches above the gate passes
+  slats.forEach((s, k) => { s.position.x = -BL + ((k * BL / 10 + t * v) % (2 * BL)); });
+  grader.rotation.y = -t * .8;
+  // ① the query rides in and is drawn up into the hopper
+  const q1 = seg(T, 0, 1.1), q2 = seg(T, 1.1, 1.4);
+  query.position.set(-2.9 + (HX + 2.9) * q1, IY + (HB - IY) * q2, 0); query.scale.setScalar(Math.max(.001, T < 1.4 ? 1 - q2 * .9 : 0));
+  // ② the heap stirs while it searches
+  const stir = T > 1.2 && T < 3.3 ? 1 : 0;
+  heap.forEach((m, k) => m.position.copy(m.userData.home).add(V(0, stir * Math.abs(Math.sin(t * 9 + k)) * .03, 0)));
+  // ③–⑤ each retrieved product drops, rides, is scored, then passes the gate or is pushed off
+  const scores = SCORES;                                // the same order every loop
+  let push = 0;
+  items.forEach((it, k) => {
+    const s = scores[k], tk = 1.5 + k * .32, tl = tk + .35, tg = tl + (GTX - HX) / v, te = tg + (BL - GTX) / v;
+    const m = it.m, p = m.position;
+    m.visible = T >= tk - .05;
+    if (T < tl) { const d = seg(T, tk, tl); p.set(HX, HB - (HB - IY) * d * d, 0); }
+    else if (T < tg) p.set(HX + v * (T - tl), IY, 0);
+    else {
+      if (it.dec[loop] === undefined) { it.dec = { [loop]: s >= thrS }; }
+      if (!it.dec[loop]) {                              // rejected: shoved sideways into the bin
+        const u = ease(seg(T, tg, tg + .5)); p.set(GTX, IY + (.25 - IY) * u * u + Math.sin(Math.PI * u) * .25, BIN.z * u);
+        if (T < tg + .5) push = Math.max(push, Math.sin(Math.PI * seg(T, tg, tg + .5)));
+      } else if (T < te) p.set(GTX + v * (T - tg), IY, 0);
+      else {                                            // on the tray: slide to its rank among the products that passed
+        const rank = items.filter((o, j) => o.dec[loop] && scores[j] > s).length;
+        const u = ease(seg(T, te, te + .4)), target = V(TRAY_X, IY, slotZ(rank));
+        if (u < 1) p.set(BL + (TRAY_X - BL) * u, IY, slotZ(rank) * u);   // from the belt's end (z 0) across to its slot else p.lerp(target, .15);
+      }
+    }
+    const graded = seg(T, tl + (GX - HX) / v, tl + (GX - HX) / v + .3);
+    it.bar.scale.y = Math.max(.001, s * graded);
+    it.bar.material = graded && s >= thrS ? R.accent : R.block;
+    m.material = graded ? R.block : Vm.block;
+    m.scale.setScalar(T > 9.3 ? Math.max(.001, 1 - seg(T, 9.3, 9.8)) : 1);
+  });
+  paddle.position.z = .62 - push * .5;
+}
+
+// ---------- data layer (y ≈ 1) ----------
+const D = mats.data;
+const gData = new THREE.Group(); world.add(gData);   // room: data platform migration (a machine room mid-move)
+const G3 = new THREE.Group(); G3.position.set(.2, .725, .2); G3.scale.setScalar(1.25); gData.add(G3); P0 = G3;   // inside G3: 1 unit = one floor tile, (0,0,0) = the room's centre on the floor
+const ledOld = mat('data', { color: 0x8a8e82 }, true);   // the old racks' status lights (grey)
+const Lg3 = mat('data', { roughness: .5 });   // a mid grey (set in theme), like room 2's frames: all four racks
+const RZ = -3.5, RW = .8, RH = 1.8, RD = .6, SLOT_Y = i => .32 + i * .3, blinkers = [];   // racks stand against the back wall
+function module(x, i, led) { const g = new THREE.Group(); g.position.set(x, SLOT_Y(i), RZ + .02); P0.add(g);   // one server module = one pipeline
+  rb(.66, .22, .5, D.block, 0, 0, 0, .03, g); const l = rb(.08, .05, .02, led, .22, 0, .26, .01, g); return { g, l }; }
+function rack(x, fresh, filled) {   // fresh: the new (AWS) racks, with grey trim and lime lights
+  rb(RW, .1, RD, Lg3, x, .05, RZ, .03); rb(RW, .1, RD, Lg3, x, RH - .05, RZ, .03);
+  [-1, 1].forEach(s => rb(.07, RH, RD, Lg3, x + s * (RW / 2 - .035), RH / 2, RZ, .02));
+  rb(RW, RH, .05, Lg3, x, RH / 2, RZ - RD / 2 + .025, .01);
+  if (fresh) { [-1, 1].forEach(s => rb(.04, RH, .04, Lg3, x + s * (RW / 2 - .035), RH / 2, RZ + RD / 2, .01)); rb(RW, .04, .04, Lg3, x, RH, RZ + RD / 2, .01); }
+  filled.forEach(i => { const m = module(x, i, fresh ? D.glow : ledOld); if (!fresh) blinkers.push(m.l); });
+}
+rack(-1.5, 0, [0, 1, 3, 4]); rack(-.5, 0, []);            // old machine room (left): one rack almost emptied
+rack(1.5, 1, []); rack(2.5, 1, [0, 1, 2, 4]);              // new racks (right)
+const mod = module(-.5, 2, ledOld);                       // the module Joey moves each loop
+rb(1.4, .6, .7, D.block, -1, .3, 0, .06); rb(.9, .04, .02, ledOld, -1, .42, .36, .01);   // the old store the grey cables run into
+rb(1.4, .6, .7, D.block, 2, .3, 0, .06); rb(.9, .04, .02, D.glow, 2, .42, .36, .01);   // the new racks' hub: their two cables merge here before heading out
+const barG = new THREE.Group(); barG.position.set(1.5, RH + .2, RZ + RD / 2); P0.add(barG);   // validation progress over the new slot
+rb(.62, .07, .04, D.slab, 0, 0, 0, .02, barG);
+const barFill = new THREE.Group(); barFill.position.set(-.3, 0, .02); barG.add(barFill); rb(.6, .05, .04, D.glow, .3, 0, 0, .02, barFill);
+// cables on the floor that breathe while they carry data: grey ones run into the old store, lime ones out through the doorway to the search room
+const ON = (a, b) => T => a < b ? T >= a && T < b : T >= a || T < b, ALWAYS = () => true, CZ = RZ + .3;   // CZ: where the cables leave the racks
+const cableMats = [];   // each cable has its own materials, so each can breathe on its own (grey: old, lime: new); userData.base follows the palette
+function cable(xz, lime, on, glows) {   // glows: only the cable nearest the camera gets the agent-style halo and breathes
+  const m = mat('data', { color: 0x8a8e82 }, true), h = mat('data', { color: 0x8a8e82, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending }, true);   // like the agent: a bright unlit core in a soft additive halo
+  [m, h].forEach(x => { x.userData.lime = lime; x.userData.base = new THREE.Color(0x8a8e82); cableMats.push(x); });
+  const pts = xz.map(([x, z]) => V(x, .11, z)), c = new THREE.CurvePath(); let s = pts[0];   // y .11: above the tallest floor tiles
+  for (let k = 1; k < pts.length - 1; k++) {
+    const a = pts[k].clone().addScaledVector(pts[k].clone().sub(pts[k - 1]).normalize(), -.25), b = pts[k].clone().addScaledVector(pts[k + 1].clone().sub(pts[k]).normalize(), .25);
+    c.add(new THREE.LineCurve3(s, a)); c.add(new THREE.QuadraticBezierCurve3(a, pts[k], b)); s = b;
+  }
+  c.add(new THREE.LineCurve3(s, pts[pts.length - 1]));
+  P0.add(new THREE.Mesh(new THREE.TubeGeometry(c, 160, .045, 8), m));
+  if (glows) { const glowTube = new THREE.Mesh(new THREE.TubeGeometry(c, 160, .14, 12), h); glowTube.renderOrder = 2; P0.add(glowTube); }
+  return { m, h, lime, on, glows };
+}
+const cables = [
+  cable([[-1.5, CZ], [-1.5, -.35]], 0, ALWAYS),
+  cable([[-.5, CZ], [-.5, -.35]], 0, ON(7.1, 0)),
+  cable([[1.5, CZ], [1.5, -.35]], 1, ON(5.7, 7.1), 1),   // breathes once the moved module passes validation
+  cable([[2.5, CZ], [2.5, -.35]], 1, ALWAYS, 1),
+];
+// Joey (lime) carries the module with two ball hands
+const joeyD = new THREE.Group(); joeyD.scale.setScalar(1.15); P0.add(joeyD);
+{ const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .42, 6, 14), D.accent); body.position.y = .41; body.castShadow = true; joeyD.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), D.accent); head.position.y = .97; head.castShadow = true; joeyD.add(head); }
+const handsD = [-1, 1].map(() => { const h = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 10), D.accent); h.castShadow = true; joeyD.add(h); return h; });
+const QD = Math.PI, wrapA = a => ((a % (2 * QD)) + 3 * QD) % (2 * QD) - QD;
+const LOOP_D = 7.5, AT_OLD = V(-.5, 0, RZ + 1.05), AT_NEW = V(1.5, 0, RZ + 1.05);
+const JK = [[0, AT_OLD, QD], [1, AT_OLD, QD], [1.3, AT_OLD, QD / 2], [3.3, AT_NEW, QD / 2], [3.6, AT_NEW, QD], [4.5, AT_NEW, QD], [4.8, AT_NEW, -QD / 2],
+  [6.8, AT_OLD, -QD / 2], [7.1, AT_OLD, QD], [LOOP_D, AT_OLD, QD]];   // back and forth between the racks, no stop in between
+function joeyAt(T) { let k = 0; while (k < JK.length - 2 && T >= JK[k + 1][0]) k++;
+  const [t0, p0, r0] = JK[k], [t1, p1, r1] = JK[k + 1], f = ease(clamp((T - t0) / (t1 - t0)));
+  return { p: p0.clone().lerp(p1, f), r: r0 + wrapA(r1 - r0) * f, walking: !p0.equals(p1) }; }
+const SLOT_OLD = V(-.5, SLOT_Y(2), RZ + .02), SLOT_NEW = V(1.5, SLOT_Y(2), RZ + .02), OUT = V(0, 0, .45);
+let dataWas = false, dataLastT = 0, dataLeft = null;   // Joey leaving mid-move: the module stops where it was, shrinks away and grows back in its old slot
+function animData(t) {
+  const here = joeyHere('data');
+  if (dataWas && !here) dataLeft = { T: dataLastT, t };
+  if (here) dataLeft = null;
+  dataWas = here;
+  const T = here ? (t - joeyArrived) % LOOP_D : 0, j = joeyAt(T),   // the move runs only while Joey is here, from the start when they arrive
+    bob = j.walking ? Math.abs(Math.sin(t * 9)) * .05 : 0;
+  if (here) dataLastT = T;
+  joeyD.position.set(j.p.x, bob, j.p.z); joeyD.rotation.y = j.r;   // away, Joey waits at the loop's start: the old rack, where the walk in ends
+  const gone = dataLeft && t - dataLeft.t < .7 ? t - dataLeft.t : -1, TM = gone >= 0 && gone < .3 ? dataLeft.T : T, jm = gone >= 0 ? joeyAt(TM) : j;   // TM: the module's own time
+  const carry = jm.p.clone().addScaledVector(V(Math.sin(jm.r), 0, Math.cos(jm.r)), .5).setY(.7 + bob);
+  const held = seg(T, .7, 1) * (1 - seg(T, 3.6, 3.9));
+  handsD.forEach((h, k) => h.position.set((k ? 1 : -1) * (.26 + .05 * held), .38 + .23 * held, .43 * held));
+  let mp, mr = 0, ms = 1;
+  if (TM < .7) mp = SLOT_OLD.clone().addScaledVector(OUT, ease(seg(TM, 0, .7)));
+  else if (TM < 3.6) { const f = ease(seg(TM, .7, 1)); mp = SLOT_OLD.clone().add(OUT).lerp(carry, f); mr = wrapA(jm.r - QD) * f; }
+  else if (TM < 3.9) { const f = ease(seg(TM, 3.6, 3.9)); mp = carry.clone().lerp(SLOT_NEW.clone().add(OUT), f); mr = wrapA(jm.r - QD) * (1 - f); }
+  else if (TM < 4.5) mp = SLOT_NEW.clone().addScaledVector(OUT, 1 - ease(seg(TM, 3.9, 4.5)));
+  else mp = SLOT_NEW.clone();
+  if (TM > 6.8) { if (TM < 7.1) ms = 1 - seg(TM, 6.8, 7.1); else { ms = seg(TM, 7.1, 7.5); mp = SLOT_OLD.clone(); } }
+  if (gone >= 0) { if (gone < .3) ms *= 1 - gone / .3; else { mp = SLOT_OLD.clone(); mr = 0; ms = (gone - .3) / .4; } }   // Joey left mid-move
+  mod.g.position.copy(mp); mod.g.rotation.y = mr; mod.g.scale.setScalar(Math.max(.001, ms));
+  mod.l.material = TM >= 7.1 ? ledOld : TM >= 5.7 ? D.glow : D.slab;   // dark while unplugged, lime once validated
+  barG.visible = T > 4.4 && T < 6.3; barFill.scale.x = Math.max(.001, seg(T, 4.5, 5.7));
+  blinkers.forEach((l, k) => l.visible = Math.sin(t * 2.3 + k * 1.7) > -.5);
+  cables.forEach((cb, k) => { const on = cb.on(T), b = .5 + .5 * Math.sin(t * 2.4 + k * 1.3);   // a slow breathing glow while the cable carries data
+    if (!cb.glows) { cb.m.color.copy(cb.m.userData.base).multiplyScalar(.6); return; }
+    cb.m.color.copy(cb.m.userData.base).multiplyScalar(on ? .75 + .45 * b : .6); cb.h.color.copy(cb.h.userData.base).multiplyScalar(on ? .15 + .85 * b : .08); });
+}
+
+
+// ---------- a small three-person office (beside the stack): one shared table, a whiteboard, a lamp ----------
+const T = mats.team, Y0 = 4.225, TX = 11, TZ = -1;
+const gTeam = new THREE.Group(); world.add(gTeam); P0 = gTeam;   // room: cowork
+const strokes = (() => {
+  const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+  const ell = (cx, cy, rx, ry) => Array.from({ length: 37 }, (_, i) => { const a = i / 36 * 6.283 - 1.3; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  const list = [
+    { pts: rect(128, 28, 208, 58) }, { pts: [[208, 43], [236, 43]] }, { pts: [[229, 38], [236, 43], [229, 48]] },
+    { pts: rect(238, 28, 318, 58) }, { pts: [[278, 58], [278, 90]] }, { pts: [[273, 83], [278, 90], [283, 83]] },
+    { pts: rect(238, 92, 318, 122) }, { pts: [[238, 107], [210, 107]] }, { pts: [[217, 102], [210, 107], [217, 112]] },
+    { pts: rect(128, 92, 208, 122) }, { pts: ell(168, 107, 54, 25), lime: 1 },
+  ];
+  list.forEach(s => { s.len = 0; for (let k = 1; k < s.pts.length; k++) s.len += Math.hypot(s.pts[k][0] - s.pts[k - 1][0], s.pts[k][1] - s.pts[k - 1][1]); });
+  list.total = list.reduce((a, s) => a + s.len, 0); return list;
+})();
+function penAt(prog) {  // pen tip for a drawing progress 0…1
+  let left = prog * strokes.total;
+  for (const s of strokes) {
+    if (left <= s.len) { for (let k = 1; k < s.pts.length; k++) { const [ax, ay] = s.pts[k - 1], [bx, by] = s.pts[k], l = Math.hypot(bx - ax, by - ay); if (left <= l) return [ax + (bx - ax) * left / l, ay + (by - ay) * left / l]; left -= l; } }
+    left -= s.len;
+  }
+  const e = strokes[strokes.length - 1].pts; return e[e.length - 1];
+}
+let boardT = 0;
+function drawBoard(c, T, p) {
+  c.clearRect(0, 0, 340, 190); fillRR(c, 0, 0, 340, 190, 6, p.bg);
+  [[14, 16], [62, 24], [18, 70], [66, 78]].forEach(([x, y], k) => fillRR(c, x, y, 40, 40, 3, k === 1 ? p.lime : p.bg2));
+  const prog = clamp(boardT / 6.5); if (boardT > 8.2) return;
+  let left = prog * strokes.total; c.lineCap = c.lineJoin = 'round';
+  for (const s of strokes) {
+    if (left <= 0) break;
+    c.strokeStyle = s.lime ? p.lime : p.muted; c.lineWidth = s.lime ? 3.5 : 2.2; c.beginPath(); c.moveTo(...s.pts[0]);
+    let l2 = left;
+    for (let k = 1; k < s.pts.length && l2 > 0; k++) { const [ax, ay] = s.pts[k - 1], [bx, by] = s.pts[k], l = Math.hypot(bx - ax, by - ay), f = Math.min(1, l2 / l); c.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f); l2 -= l; }
+    c.stroke(); left -= s.len;
+  }
+}
+const board = screenPanel('team', 3, 1.68, 340, drawBoard, { x: 9.4, y: Y0 + 1.5, z: -3.53, r: .04, bezel: .1, px: 2.4 });
+
+// one shared table; PM and Eng on the far side, Joey (lime) on the near side
+rb(3.8, .08, 1.3, T.block, TX, Y0 + .76, -1.6, .03);
+[-1.7, 1.7].forEach(dx => rb(.08, .72, 1.1, T.block, TX + dx, Y0 + .36, -1.6, .02));
+const figure = mat('team', { roughness: .5 });   // people: one neutral tone, lighter than the furniture
+let sendFlash = 0;
+const laptopScreen = canvasTex(230, 150, 3, (c, T, p) => {   // Joey's laptop: an empty message window; the page's text sits on it
+  c.clearRect(0, 0, 230, 150); fillRR(c, 0, 0, 230, 150, 5, p.bg);
+  c.fillStyle = p.muted; c.beginPath(); c.arc(16, 13, 4, 0, 7); c.fill(); fillRR(c, 26, 10, 50, 6, 3, p.line);   // greys: the page's own
+  if (cur.zoom < .5) {   // at work: code runs up the screen, the newest line typing at the bottom (the contact page, zoomed in, keeps the window empty)
+    const tt = performance.now() / 1000 * 1.6, top = Math.floor(tt), f = tt - top;
+    for (let i = 0; i < 10; i++) { const n = top - i, h = Math.imul(n + 1000, 2654435761) >>> 0, y = 128 - i * 11, x = 12 + (h % 4) * 10, w = (34 + (h >>> 4) % 120) * (i ? 1 : f), k = Math.min(w, 14 + (h >>> 9) % 16);
+      fillRR(c, x, y, Math.max(1, k), 5, 2.5, (h >>> 13) % 3 ? p.muted : p.lime); if (w > k + 4) fillRR(c, x + k + 4, y, w - k - 4, 5, 2.5, p.line);
+      if (!i && (tt * 2 | 0) % 2) fillRR(c, x + w + 3, y - 1, 4, 7, 1, p.lime); }   // blinking cursor
+  }
+  fillRR(c, 0, 146, 230, 4, 2, p.line);                                                                     // text and Resume button carry the accent
+}, 'team');
+const people = {}, laptops = {};
+function person(name, x, z, facing) {   // facing: +1 looks toward +z, −1 toward −z
+  const isJ = name === 'Joey', g = new THREE.Group(); g.position.set(x, Y0, z); P0.add(g);
+  rb(.5, .08, .5, T.block, 0, .46, 0, .04, g); rb(.5, .5, .07, T.block, 0, .75, -.24 * facing, .03, g);   // chair
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .42, 6, 14), isJ ? T.accent : figure); body.position.y = .82; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), isJ ? T.accent : figure); head.position.y = 1.36; head.castShadow = true; g.add(head);
+  // laptop in front of them, screen facing them
+  const lz = z + .55 * facing;
+  rb(.5, .02, .34, T.slab, x, Y0 + .81, lz, .01);
+  const scr = rb(.5, .34, .02, T.slab, x, Y0 + .98, lz + .17 * facing, .01); scr.rotation.x = .38 * facing;   // lean the lid back, away from the person
+  const glowStrip = isJ ? new THREE.Mesh(new THREE.PlaneGeometry(.46, .3), mat('team', { map: laptopScreen.tex, color: 0xffffff }, true)) : new THREE.Mesh(new THREE.PlaneGeometry(.42, .26), T.block); glowStrip.position.z = -.012 * facing; glowStrip.rotation.y = facing > 0 ? Math.PI : 0; scr.add(glowStrip);
+  people[name] = { g, head, body }; laptops[name] = scr; return g;
+}
+person('PM', 10.2, -2.6, 1);
+person('Eng', 11.8, -2.6, 1);
+person('Joey', 11, -.6, -1);
+const joeyFade = [];   // Joey and their chair fade out as the camera dives into the laptop: each mesh gets its own see-through copy of its material, kept in step with the original
+people.Joey.g.traverse(o => { if (o.isMesh) { const src = o.material, m = src.clone(); m.transparent = true; o.material = m; joeyFade.push([m, src]); } });
+const joeyHands = [-1, 1].map(sd => { const h = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 10), T.accent); h.position.set(11 + sd * .15, Y0 + .87, -.9); h.castShadow = true; P0.add(h); return h; });   // Joey's hands on the keyboard
+function typeHands(t) { joeyHands.forEach((h, k) => h.visible = cur.zoom < .05 && joeyHere('team'));   // only while Joey is at the laptop
+  joeyHands.forEach((h, k) => h.position.y = Y0 + .87 + Math.max(0, Math.sin(t * 14 + k * 2.1)) * .03 * (Math.sin(t * 1.3 + k) > -.3 ? 1 : 0)); }   // quick taps, with short pauses
+cyl(.07, .06, .14, T.accent, 11.6, Y0 + .87, -1.25, 14);   // a lime mug
+// one pendant lamp: it comes on in the endorsements scene ("after hours")
+cyl(.008, .008, 1, T.block, TX, Y0 + 2.8, -1.6, 4);
+const shade = new THREE.Mesh(new THREE.ConeGeometry(.32, .22, 24, 1, true), T.block); shade.position.set(TX, Y0 + 2.2, -1.6); P0.add(shade);
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 10), T.glow); bulb.position.set(TX, Y0 + 2.1, -1.6); P0.add(bulb);
+const lamp = new THREE.PointLight(0xfff1c8, 0, 6, 1.6); lamp.position.set(TX, Y0 + 1.95, -1.6); P0.add(lamp);
+// (the floor plant is gone; its material stays because theme() sets it)
+const plantMat = mat('team', { roughness: .6 });   // a muted grey (set in theme): the plant is set dressing, not an accent
+
+// ---------- floor plan: one plinth, four rooms (seen corner-on, like an isometric apartment cutaway) ----------
+// near: product results · left: process / algorithms · far: data pipeline · right: cowork
+P0 = world;
+const RS = 8, HALF = RS;                                        // each room is 8 × 8; the plan spans −8…8
+const CUT = { xp: 1, xn: 1, zp: 1, zn: 1 };   // rows of floor taken off each edge (hero view: xp lower right, zp lower left, zn upper right, xn upper left)
+const CUT_OF = (side, sd) => CUT[side + (sd > 0 ? 'p' : 'n')], EDGE = (side, sd) => HALF - CUT_OF(side, sd);   // EDGE: how far the floor reaches from the centre on that side
+const XP = EDGE('x', 1), XN = EDGE('x', -1), ZP = EDGE('z', 1), ZN = EDGE('z', -1);
+const ROOM_SHIFT = { prod: V(-.5, 0, -.5), proc: V(.5, 0, 1), data: V(0, 0, 1), team: V(0, 0, 1) };   // whole-room moves of the contents (room 1: half a tile back and half a tile left; rooms 3 and 4: one tile in, off the cut far edge; room 2: half a tile right, centred between its walls once the far-left row is cut, and one tile toward the lower left)
+const ROOM = { prod: V(4, 0, 4), proc: V(-4, 0, 4), data: V(-4, 0, -4), team: V(4, 0, -4) };
+const ROT = 0;                                                  // contents line up with the room's walls
+function place(g, local, scale, room, rot = ROT) {              // put a group's local point `local` on the room centre, at floor level, turned by `rot`
+  g.scale.setScalar(scale); g.rotation.y = rot;
+  const c = local.clone().multiplyScalar(scale).applyAxisAngle(V(0, 1, 0), rot);
+  g.position.copy(ROOM[room]).add(ROOM_SHIFT[room]).sub(c);
+  g.userData.home = { local, scale, room, rot };                 // the intro grows the room from this point
+}
+place(gProd, V(.3, Y1, -.1), .82, 'prod');
+place(gProc, V(0, 4.225, -.8), .88, 'proc');
+place(gData, V(.2, .725, .2), .8, 'data');
+place(gTeam, V(11, 4.225, -.341), 1.15, 'team');   // whiteboard lands on the room's back wall
+const rooms = { prod: gProd, proc: gProc, data: gData, team: gTeam };
+
+// floor, in the style of the lime data centre: a two-tier plinth with a glowing lip, then slightly uneven raised tiles
+const slabMat = new THREE.MeshStandardMaterial({ roughness: .7, metalness: .1 });
+const neon = new THREE.MeshBasicMaterial({ color: LIME }); neon.toneMapped = false;
+// the building's light strips (plinth lip, wall-top lines, wall coves, doorway thresholds) have their own copy, so it can dim while one room is in focus
+const neonEdge = neon.clone(); neonEdge.userData.base = new THREE.Color(LIME);
+const EDGE_DIM = .3;   // outline brightness when a single room is in focus (1 = unchanged)
+const OUTER_FADE = .15;   // opacity of the outermost light strips (plinth lip, outer wall tops and coves) and the doorway thresholds whenever a room is in focus, whichever room
+const BUILT_FADE = .1;   // opacity of the floor, walls, plinth and light strips of a room out of focus (1 = no fade)
+const ITEM_FADE = .06;   // the same for the furniture of a room out of focus (its layer weight .16 takes it to about .21)
+// every piece of the building belongs to the room it stands in (a wall between two rooms belongs to both), with its own copy
+// of the material: when one room is in focus, the pieces that are not its own fade like the other rooms' furniture
+const owned = [], ownCache = {};
+const quad = (x, z) => x > 0 ? (z > 0 ? 'prod' : 'team') : (z > 0 ? 'proc' : 'data');   // which room a point of the plan is in
+function own(base, rs, outer) {
+  const key = base.uuid + rs.join() + (outer ? ':outer' : '');
+  if (!ownCache[key]) {
+    const m = ownCache[key] = base.clone(); m.transparent = true;
+    m.userData = { rooms: rs, base: base.userData.base, src: base, outer };   // (clone() turns a Color in userData into a plain object)
+    owned.push(m);
+  }
+  return ownCache[key];
+}
+const PW = 2 * HALF + 2.4;
+let mark; const slabs = [], walls = [], tileSets = [];
+// the plinth: each tier is four quarters, one per room, overlapping by their corner radius so no groove shows at the seams;
+// each tier is a group (scaled as one by the intro)
+function tier(size, h, y, r) {
+  const g = new THREE.Group(); g.position.y = y; world.add(g);
+  const a = size / 2;
+  [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => { const ax = a - CUT_OF('x', sx), az = a - CUT_OF('z', sz);   // each side stops short by its cut rows
+    rb(ax + r, h, az + r, own(slabMat, [quad(sx, sz)]), sx * (ax - r) / 2, 0, sz * (az - r) / 2, r, g); });
+  return g;
+}
+const lower = tier(PW, .7, -.85, .16), upper = tier(2 * HALF + .8, .3, -.29, .1);
+[1, -1].forEach(sd => [1, -1].forEach(h => {                                                   // glowing lip, half a side per room
+  const lx = PW / 2 - CUT_OF('x', h), lz = PW / 2 - CUT_OF('z', h), ez = PW / 2 - CUT_OF('z', sd), ex = PW / 2 - CUT_OF('x', sd);
+  rb(lx, .06, .06, own(neonEdge, [quad(h, sd)], 1), h * lx / 2, .23, sd * ez, .01, lower);
+  rb(.06, .06, lz, own(neonEdge, [quad(sd, h)], 1), sd * ex, .23, h * lz / 2, .01, lower);
+}));
+lower.userData.at = 0; upper.userData.at = .25;
+slabs.push(lower, upper);
+const tileGeo = new RoundedBoxGeometry(.94, .14, .94, 2, .035), tileMats = [], M4 = new THREE.Matrix4();
+const floorLayer = { prod: 'interface', proc: 'algorithm', data: 'data', team: 'team' };
+Object.entries(ROOM).forEach(([k, c], ri) => {
+  const m = mat(floorLayer[k], { roughness: .55, metalness: .15 }); m.userData.floor = 1; m.userData.room = k; tileMats.push(m);
+  const inst = new THREE.InstancedMesh(tileGeo, m, RS * RS); inst.receiveShadow = true; const tiles = [];
+  for (let i = 0; i < RS; i++) for (let j = 0; j < RS; j++) {
+    const h = 1 + ((i * RS + j + ri * 7) * 37 % 5) * .12, x = c.x - HALF / 2 + .5 + i, z = c.z - HALF / 2 + .5 + j;
+    if (x > XP || x < -XN || z > ZP || z < -ZN) continue;   // in a cut row
+    M4.makeScale(1, h, 1).setPosition(x, -.14 + .07 * h, z); inst.setMatrixAt(tiles.length, M4);
+    tiles.push({ x, z, h, d: Math.hypot(x, z) });
+  }
+  inst.count = tiles.length; world.add(inst); tileSets.push({ inst, tiles });
+});
+// walls: tall on the two far edges, lower between rooms, with doorways
+const wallMat = new THREE.MeshStandardMaterial({ roughness: .6 });
+const WH = 3.4, IH = 2.2, T2 = .22;
+mark = world.children.length;
+rb(T2, WH, ZP, own(wallMat, ['proc']), -XN, WH / 2, ZP / 2, .05); rb(T2, WH, ZN, own(wallMat, ['data']), -XN, WH / 2, -ZN / 2, .05);   // far-left outer wall
+rb(XN, WH, T2, own(wallMat, ['data']), -XN / 2, WH / 2, -ZN, .05); rb(XP, WH, T2, own(wallMat, ['team']), XP / 2, WH / 2, -ZN, .05);   // far-right outer wall
+const door = 2.2, DOOR_IN = 1;   // DOOR_IN: each doorway opened this much further on its inner side (toward the plan centre)
+// walls between rooms: split where the two inner walls cross, so each piece divides exactly two rooms
+function wallX(z0, z1) { if (z0 < 0 && z1 > 0) { wallX(z0, 0); wallX(0, z1); return; }
+  const z = (z0 + z1) / 2, l = Math.abs(z1 - z0); rb(T2, IH, l, own(wallMat, z > 0 ? ['prod', 'proc'] : ['team', 'data']), 0, IH / 2, z, .05); }
+function wallZ(x0, x1) { if (x0 < 0 && x1 > 0) { wallZ(x0, 0); wallZ(0, x1); return; }
+  const x = (x0 + x1) / 2, l = Math.abs(x1 - x0); rb(l, IH, T2, own(wallMat, x > 0 ? ['prod', 'team'] : ['proc', 'data']), x, IH / 2, 0, .05); }
+wallX(-ZN, -4 - door / 2); wallX(-4 + door / 2 + DOOR_IN, 4 - door / 2 - DOOR_IN); wallX(4 + door / 2, ZP);
+wallZ(-XN, -4 - door / 2); wallZ(-4 + door / 2 + DOOR_IN, 4 - door / 2 - DOOR_IN); wallZ(4 + door / 2, XP);
+// tech light strips: a line along the top of the outer walls, cove lights where they meet the floor (no doorway thresholds)
+const IN = -XN + T2 / 2 + .04, INZ = -ZN + T2 / 2 + .04;   // just inside the far-left and far-right walls
+rb(.04, .04, ZP, own(neonEdge, ['proc'], 1), IN, WH - .06, ZP / 2, .01); rb(.04, .04, ZN, own(neonEdge, ['data'], 1), IN, WH - .06, -ZN / 2, .01);
+rb(XN, .04, .04, own(neonEdge, ['data'], 1), -XN / 2, WH - .06, INZ, .01); rb(XP, .04, .04, own(neonEdge, ['team'], 1), XP / 2, WH - .06, INZ, .01);
+const CVZ = ZN - .3, CVX = XN - .3;   // the coves stop short of the corner
+rb(.05, .03, ZP, own(neonEdge, ['proc'], 1), IN + .02, .06, ZP / 2, .01); rb(.05, .03, CVZ, own(neonEdge, ['data'], 1), IN + .02, .06, -CVZ / 2, .01);
+rb(CVX, .03, .05, own(neonEdge, ['data'], 1), -CVX / 2, .06, INZ + .02, .01); rb(XP, .03, .05, own(neonEdge, ['team'], 1), XP / 2, .06, INZ + .02, .01);
+walls.push(...world.children.slice(mark));
+
+world.updateMatrixWorld(true);
+Object.values(rooms).forEach(g => { g.userData.M0 = g.matrixWorld.clone(); });   // camera targets use the finished rooms, not the growing ones
+
+// ---------- intro: the building assembles itself, with a little bounce: plinth → tiles → walls → rooms (near, left, far, right) ----------
+const outBack = x => { const c1 = 1.9, c3 = c1 + 1; x = clamp(x); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const NOMO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOINTRO = NOMO || +(root.dataset.stage || 0) > 0;   // the build plays only when the page opens on the hero; a reload on any other section starts built
+const INTRO_SPEED = 1.7;   // the whole build plays this many times faster than the timings below (3.1s → about 1.8s)
+const INTRO = { roomAt: { prod: 1.55, proc: 1.55, data: 1.55, team: 1.55 }, roomDur: .75, textAt: 1.45 };   // the four rooms grow together
+// the build ends when its last piece settles: the rooms, or the last wall (walls rise one after another, .035s apart)
+INTRO.end = Math.max(...Object.values(INTRO.roomAt)) + INTRO.roomDur;
+INTRO.end = Math.max(INTRO.end, 1.0 + (walls.length - 1) * .035 + .55) + .05;
+slabs.forEach(m => m.userData.y0 = m.position.y); walls.forEach(m => m.userData.y0 = m.position.y);
+const Ms = new THREE.Matrix4();
+function intro(T) {                                   // T: seconds since the world first drew; returns false once it's done
+  slabs.forEach(m => { const s = Math.max(.001, outBack((T - m.userData.at) / .6)); m.scale.set(s, s, s); });
+  tileSets.forEach(({ inst, tiles }) => {
+    tiles.forEach((t, k) => {
+      const u = (T - .3 - t.d * .055) / .5, s = Math.max(.001, outBack(u)), drop = (1 - clamp(u * 1.6)) * 1.2;
+      Ms.makeScale(s, t.h * s, s).setPosition(t.x, -.14 + .07 * t.h * s + drop, t.z); inst.setMatrixAt(k, Ms);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+  });
+  walls.forEach((m, k) => { const s = Math.max(.001, outBack((T - 1.0 - k * .035) / .55)); m.scale.y = s; m.position.y = m.userData.y0 * s; });
+  Object.entries(rooms).forEach(([name, g]) => {
+    const h = g.userData.home, s = Math.max(.001, outBack((T - INTRO.roomAt[name]) / INTRO.roomDur));
+    g.scale.setScalar(h.scale * s); g.position.copy(ROOM[h.room]).add(ROOM_SHIFT[h.room]).sub(h.local.clone().multiplyScalar(h.scale * s).applyAxisAngle(V(0, 1, 0), h.rot));
+    g.visible = s > .002;
+  });
+  return T < INTRO.end;
+}
+
+
+// ---------- theme ----------
+// ---------- palette: every colour in the world comes from the current palette (palettes.js), dark only ----------
+function theme() {
+  const q = pal(), w = q.w, bg = new THREE.Color(q.bg), acc = new THREE.Color(q.acc);
+  scene.background = bg; scene.fog.color.copy(bg);
+  LAYERS.forEach(l => {
+    mats[l].slab.color.set(w.slab); mats[l].block.color.set(w.block);
+    mats[l].accent.color.copy(acc); mats[l].accent.emissive.copy(acc); mats[l].accent.emissiveIntensity = .3;
+    mats[l].glow.color.copy(acc).multiplyScalar(1.2);
+  });
+  glow.color.copy(acc).multiplyScalar(1.25); neon.color.copy(acc); neonEdge.userData.base.copy(acc); haloMat.color.copy(acc); agentLight.color.copy(acc); bubbleColours();
+  beamMat.color.copy(acc); beamMat.emissive.copy(acc); glass.color.set(w.block);
+  slabMat.color.set(w.plinth); tileMats.forEach(m => { m.color.set(w.tile); m.userData.base = m.color.clone(); }); wallMat.color.set(w.wall);
+  owned.forEach(m => { if (!m.userData.base) m.color.copy(m.userData.src.color); });   // the rooms' own copies of the plinth and walls
+  figure.color.set(w.figure); figureI.color.set(w.figure); ledOld.color.set(w.figure); Lg.color.set(w.block).lerp(new THREE.Color(w.figure), .35); Lg1.color.copy(Lg.color); padMat.color.set(w.block).lerp(new THREE.Color(w.figure), .15); Lg3.color.copy(Lg.color); doorMat.color.copy(Lg.color); doorMat.emissive.setRGB(0, 0, 0); plantMat.color.set(w.block).lerp(new THREE.Color(w.figure), .3); trailMats.forEach(m => m.userData.base.copy(acc)); cableMats.forEach(m => m.userData.base.copy(m.userData.lime ? acc : new THREE.Color(w.figure)));   // Lg: a mid grey, near the cowork room's table
+  if (typeof joey !== 'undefined') { joey.el.style.setProperty('--c', q.acc); mates.forEach(c => c.el.style.setProperty('--c', q.mate || '#c9cbc2')); }
+  canvasList.forEach(c => { c.drawn = 0; });     // repaint dimmed screens too
+}
+addEventListener('palette', () => theme());
+
+// ---------- cursors: HTML overlay, anchored to world points ----------
+const curLayer = document.getElementById('cursors');
+function makeCursor(name, color) {
+  const el = document.createElement('div'); el.className = 'cur'; el.style.setProperty('--c', color);
+  el.innerHTML = '<span class="ripple"></span><svg width="20" height="24" viewBox="0 0 20 24"><path d="M2 2 L2 19.5 L6.8 15 L10.2 22.4 L13.6 20.9 L10.2 13.6 L16.6 13.6 Z"/></svg><span class="tag">' + name + '</span>';
+  curLayer.appendChild(el); return { el, sx: null, sy: null };
+}
+const joey = makeCursor('Joey', pal().acc);
+const mates = [makeCursor('PM', pal().mate || '#c9cbc2'), makeCursor('Eng', pal().mate || '#c9cbc2')];   // teammates stay neutral: the accent is Joey's
+function ripple(c) { c.el.classList.remove('click'); void c.el.offsetWidth; c.el.classList.add('click'); }
+
+// a script is a loop of waypoints: move there (ease), then hold; click on arrival if asked
+function runScript(wps, t) {
+  const total = wps.reduce((a, w) => a + w.move + w.hold, 0), loop = Math.floor(t / total); let tt = t - loop * total;
+  for (let j = 0; j < wps.length; j++) {
+    const w = wps[j], prev = wps[(j + wps.length - 1) % wps.length];
+    if (tt < w.move) { const u = ease(tt / w.move); return { j, phase: 'move', u, loop, pos: prev.p().lerp(w.p(), u) }; }
+    tt -= w.move;
+    if (tt < w.hold || j === wps.length - 1) return { j, phase: 'hold', u: Math.min(1, tt / w.hold), loop, pos: w.p() };
+    tt -= w.hold;
+  }
+}
+const atProd = v => () => gProd.localToWorld(v.clone());
+let prodClick = -1;
+const LEVER_AT = [0, 0, .45, 0];                       // room 2: the lever angle Joey holds at each of his first four stops
+const SCRIPTS = [
+  { wps: [{ p: atProd(AGENT.clone().add(V(0, 1, 0))), move: 1.2, hold: 1.6, click: 1 }, { p: atProd(BASKET.clone().add(V(0, .9, 0))), move: 1.2, hold: 1.4, click: 1 }] },
+  { custom(t) {   // room 1: Joey stays put under the chat and clicks once per loop, after the agent's last reply; the products then fly
+      const T = t % 10, loop = Math.floor(t / 10);
+      if (T >= CLICK_AT && prodClick !== loop) { prodClick = loop; ripple(joey); }
+      return { pos: gProd.localToWorld(AT(0, .3, CHAT_Y - .35)) }; } },   // parked just under the chat
+  { wps: [ // loop length 10 s, in step with the line (t % 10): release the query, then tune the gate with the lever
+    { p: () => line.localToWorld(V(HX, HB + 1.2, 0)), move: .9, hold: .9, click: 1 },
+    { p: () => leverTip(0), move: 1.2, hold: 1.4, click: 1 },
+    { p: () => leverTip(.45), move: 1, hold: 1.6 },
+    { p: () => leverTip(0), move: .8, hold: .4 },
+    { p: () => line.localToWorld(V(TRAY_X, IY + .5, TRAY_Z - .5)), move: .8, hold: 1 }],
+  },   // the lever follows the line's own loop (animProc)
+  { custom() { return { pos: gData.localToWorld(V(.2, 3.2, .6)) }; } },   // cursors are hidden; Joey works in the room (animData)
+  { custom(t) { const tb = t % 9; return { pos: tb < 6.6 ? board.at(...penAt(clamp(tb / 6.5))) : board.at(300, 160) }; } },
+  { wps: [{ p: () => laptops.Joey.localToWorld(V(.17, -.1, .02)), move: 1.2, hold: 1.8 },      // on the contact stop the page's own
+          { p: () => laptops.Joey.localToWorld(V(.19, .09, .02)), move: 1.2, hold: 1.8 }],     // buttons are the thing to click
+    onClick() { sendFlash = .6; } },
+];
+
+// ---------- one Joey: they work in the room in focus (the hero keeps them in the middle of room 1; the contact at the cowork laptop) and walk
+// through the doorways to the next room as the camera flies there. Each room keeps its own working Joey (a pose and its
+// animation); only the room Joey is in shows theirs, and a walking Joey carries them between rooms ----------
+const JOEY_RING = ['prod', 'proc', 'data', 'team'];   // rooms in order around the plan; each pair of neighbours shares a doorway
+const JOEY_DOOR = { 'proc|prod': V(0, 0, 2.4), 'data|proc': V(-3.5, 0, 0), 'data|team': V(0, 0, -3.5), 'prod|team': V(3.5, 0, 0) };   // where Joey crosses each doorway (its centre; rooms 1–2: the inner side of the opening, clear of room 2's line); keys: the two rooms, sorted
+const JOEY_WALK = 4.5;   // walking speed, world units a second
+const joeyRoomOf = i => i === 0 ? 'prod' : SCENES[i].room || 'team';   // the hero: Joey in the middle of room 1, with the baton
+const joeyStation = {   // where Joey stands in each room when they arrive (world, on the floor), and how to show that room's working Joey
+  prod: { at: () => joeyP.getWorldPosition(V(0, 0, 0)), show: v => { joeyP.visible = v; } },
+  proc: { at: () => joeyE.getWorldPosition(V(0, 0, 0)), show: v => { joeyE.visible = v; },
+    via: other => other === 'prod' ? [gProc.localToWorld(V(DESK.x + 1.1, PF, DESK.z + DSIDE * .62))] : [] },   // to and from room 1: round the desk's end, not through it (room 3's doorway is on Joey's side already)
+  data: { at: () => joeyD.getWorldPosition(V(0, 0, 0)), show: v => { joeyD.visible = v; } },   // wherever they are in the rack loop when they leave; away, that is its start at the old rack, where it restarts when they arrive
+  team: { at: () => people.Joey.g.localToWorld(V(-.6, 0, 0)), show: v => { people.Joey.body.visible = people.Joey.head.visible = v; },   // beside their chair (its back is behind them)
+    seat: () => people.Joey.g.localToWorld(V(0, .41, 0)), face: Math.PI },   // then up onto the seat and turned to the laptop: the walker's body where the seated Joey's is
+};
+let joeyRoom = 'team', joeyWalk = null, joeyArrived = 0;   // joeyRoom is set from the first scene once START exists (below)   // joeyArrived: when they last arrived (the data room's loop starts there)
+const joeyHere = room => !joeyWalk && joeyRoom === room;
+const joeyZoomFade = () => 1 - smooth(cur.zoom / .2);   // Joey's opacity by the laptop dive: they fade out in its first fifth, and back in at the last fifth of the way out
+const walkMat = new THREE.MeshStandardMaterial({ roughness: .5 });   // its own material: the walker crosses rooms, so no room's dimming applies
+const walker = new THREE.Group(); walker.scale.setScalar(1.15); walker.visible = false; world.add(walker);
+{ const body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .42, 6, 14), walkMat); body.position.y = .41; body.castShadow = true; walker.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), walkMat); head.position.y = .97; head.castShadow = true; walker.add(head); }
+const walkHands = [-1, 1].map(sd => { const h = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 10), walkMat); h.position.set(sd * .27, .41, 0); h.castShadow = true; walker.add(h); return h; });   // hands level with the body's middle
+function joeyRoute(a, b) {   // the rooms passed through from a to b, the short way round the ring
+  const ia = JOEY_RING.indexOf(a), k = (JOEY_RING.indexOf(b) - ia + 4) % 4, step = k <= 2 ? 1 : -1, out = [a];
+  for (let n = 0; n < (k <= 2 ? k : 4 - k); n++) out.push(JOEY_RING[(ia + step * (n + 1) + 4) % 4]);
+  return out;
+}
+function joeyGo(i) {
+  const to = joeyRoomOf(i); scene.updateMatrixWorld();
+  if (joeyWalk ? joeyWalk.to === to : joeyRoom === to) return;
+  const start = joeyWalk ? walker.position.clone() : joeyStation[joeyRoom].at(), from = joeyWalk ? quad(walker.position.x, walker.position.z) : joeyRoom;   // turned round mid-walk: from the room they are in
+  const rooms = joeyRoute(from, to), pts = [start.setY(0)];
+  if (!joeyWalk) pts.push(...(joeyStation[joeyRoom].via?.(rooms[1]) || []).reverse().map(q => q.setY(0)));   // leaving a station: its way out
+  for (let n = 0; n < rooms.length - 1; n++) {   // through each doorway: a step in front of it, the doorway, a step past it
+    const d = JOEY_DOOR[[rooms[n], rooms[n + 1]].sort().join('|')], nrm = d.x === 0 ? V(Math.sign(ROOM[rooms[n]].x), 0, 0) : V(0, 0, Math.sign(ROOM[rooms[n]].z));
+    pts.push(d.clone().addScaledVector(nrm, .9), d.clone(), d.clone().addScaledVector(nrm, -.9));
+  }
+  pts.push(...(joeyStation[to].via?.(rooms[rooms.length - 2]) || []).map(q => q.setY(0)), joeyStation[to].at().setY(0));   // arriving: its way in, then the station
+  const near = (a, b) => a.distanceTo(b) < .8;   // a step in front of / past a doorway that lies right by the start or the end is a detour: go straight
+  if (pts.length > 4 && near(pts[0], pts[1])) pts.splice(1, 1);
+  if (pts.length > 4 && near(pts[pts.length - 1], pts[pts.length - 2])) pts.splice(pts.length - 2, 1);
+  const path = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), len = path.getLength();
+  Object.values(joeyStation).forEach(s => s.show(false));
+  const st = joeyStation[joeyRoom], unsit = !joeyWalk && st.seat ? { from: st.seat(), to: st.at().setY(0), r0: st.face, r1: walker.rotation.y, u: 0 } : null;   // seated: get down off the seat first
+  if (unsit) { const a = path.getPointAt(0), b = path.getPointAt(.02); unsit.r1 = Math.atan2(b.x - a.x, b.z - a.z); }
+  joeyWalk = { path, to, u: 0, dur: Math.max(.85, len / JOEY_WALK), unsit, sit: null };
+  walker.visible = true;
+}
+function joeyTick(dt, t) {
+  ["color", "emissive"].forEach(k => walkMat[k].copy(T.accent[k])); walkMat.emissiveIntensity = T.accent.emissiveIntensity; walkMat.roughness = T.accent.roughness; walkMat.metalness = T.accent.metalness;   // the same lime as the working Joeys
+  const fa = joeyZoomFade(); walkMat.transparent = true; walkMat.opacity = fa; walkMat.depthWrite = fa > .99;   // out of the laptop: fades in as the camera pulls out
+  if (!joeyWalk) { Object.entries(joeyStation).forEach(([k, s]) => s.show(k === joeyRoom)); return; }
+  const w = joeyWalk;
+  if (fa < .01 && w.to === 'team') { joeyRoom = 'team'; joeyWalk = null; joeyArrived = t; walker.visible = false; joeyStation.team.show(true); return; }   // the camera is inside the laptop: Joey, unseen, is in their seat already
+  const wdt = cur.zoom > .02 && w.unsit && w.unsit.u === 0 ? 0 : dt;   // leaving the laptop scene: they wait in their seat until the camera is out
+  const SIT = .55, turn = (a, b, f) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f;
+  const hop = h => { h.u = Math.min(1, h.u + wdt / SIT); const e = ease(h.u);   // between the floor beside the chair and the seat: a little hop, turning
+    walker.position.lerpVectors(h.from, h.to, e); walker.position.y += Math.sin(Math.PI * e) * .12; walker.rotation.y = turn(h.r0, h.r1, e); walkHands.forEach(k => k.position.z = 0); return h.u >= 1; };
+  if (w.unsit && w.unsit.u < 1) { hop(w.unsit); return; }
+  if (w.sit) { if (hop(w.sit)) { joeyRoom = w.to; joeyWalk = null; joeyArrived = t; walker.visible = false; joeyStation[joeyRoom].show(true); } return; }
+  w.u = Math.min(1, w.u + wdt / w.dur);
+  const f = w.u, p = w.path.getPointAt(f), q = w.path.getPointAt(Math.min(1, f + .01));
+  walker.position.copy(p).setY(Math.abs(Math.sin(t * 11)) * .05);   // a little bob per step
+  if (q.distanceToSquared(p) > 1e-6) walker.rotation.y = Math.atan2(q.x - p.x, q.z - p.z);
+  walkHands.forEach((h, k) => h.position.z = Math.sin(t * 11 + k * Math.PI) * .12);   // hands swing with the stride
+  if (w.u >= 1) { const st = joeyStation[w.to];
+    if (st.seat) { w.sit = { from: walker.position.clone().setY(0), to: st.seat(), r0: walker.rotation.y, r1: st.face, u: 0 }; return; }   // then sit down
+    joeyRoom = w.to; joeyWalk = null; joeyArrived = t; walker.visible = false; st.show(true); }
+}
+
+// ---------- stage: stage.js asks for a scene ('stage:go'); the world answers 'stage:arrive' as the camera lands ----------
+addEventListener('stage:go', e => go(e.detail));
+new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+// ---------- camera states and transitions ----------
+function litWeight(sc, layer) {
+  if (sc.lit === 'all' || sc.lit === layer) return 1;
+  if (sc.lit === 'search' && (layer === 'vector' || layer === 'ranker' || layer === 'algorithm')) return 1;   // the whole line
+  if ((sc.lit === 'vector' || sc.lit === 'ranker' || sc.lit === 'search') && layer === 'algorithm') return .55;
+  return .16;
+}
+function snap(i) { const sc = SCENES[i], w = {}, g = rooms[sc.room]; LAYERS.forEach(l => w[l] = litWeight(sc, l));
+  const focus = g ? V3(sc.focus).applyMatrix4(g.userData.M0) : V3(sc.focus), dir = V3(sc.dir).normalize();
+  if (g) dir.applyQuaternion(g.quaternion);
+  let dist = sc.dist * (g ? g.userData.home.scale : 1);
+  if (sc.laptop) { const L = laptops.Joey; focus.copy(L.localToWorld(V(0, 0, .012))); dir.set(0, 0, 1).transformDirection(L.matrixWorld); }
+  return { focus, dir, dist, shift: sc.shift, drop: sc.drop || 0, night: sc.night || 0, others: sc.others || 0, zoom: sc.laptop || 0, w }; }
+function blend(a, b, f) { const w = {}; LAYERS.forEach(l => w[l] = a.w[l] + (b.w[l] - a.w[l]) * f); const L = (x, y) => x + (y - x) * f;
+  return { focus: a.focus.clone().lerp(b.focus, f), dir: a.dir.clone().lerp(b.dir, f).normalize(), dist: L(a.dist, b.dist), shift: L(a.shift, b.shift), drop: L(a.drop, b.drop), night: L(a.night, b.night), others: L(a.others, b.others), zoom: L(a.zoom, b.zoom), w }; }
+const START = +(root.dataset.stage || 0);          // stage.js sets the first scene (from the URL hash or ?stop=N)
+let cur = snap(START), from = cur, fromIdx = START, toIdx = START, p = 1, dur = 1.4, liftAmt = 0, lift = 0, arrived = false;
+joeyRoom = joeyRoomOf(START);   // Joey starts in the first scene's room
+function go(i) {
+  if (i === toIdx) { if (p >= 1) dispatchEvent(new CustomEvent('stage:arrive', { detail: i })); return; }
+  fromIdx = activeIdx(); from = cur; toIdx = i; p = 0; arrived = false; joeyGo(i);   // Joey sets off for the new room
+  const d = from.focus.distanceTo(snap(i).focus); dur = Math.min(1.8, .95 + d * .035); liftAmt = Math.min(4, d * .22);
+}
+function activeIdx() { return p < .5 ? fromIdx : toIdx; }
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+resize(); addEventListener('resize', resize);
+theme();
+
+const qs = new URLSearchParams(location.search);       // ?theme=light (used for screenshots)
+if (qs.get('theme')) { root.setAttribute('data-theme', qs.get('theme')); theme(); }
+
+let last = performance.now(), lastDraw = 0, lastActive = -1, lastClick = '', t0 = -1, building = !NOINTRO || qs.has('build');
+function frame(now) {
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; const t = now / 1000;
+  if (t0 < 0) t0 = now;
+  const T = qs.get('build') ? +qs.get('build') : NOINTRO ? 99 : (now - t0) / 1000 * INTRO_SPEED;   // ?build=1.2 freezes the intro (screenshots)
+  if (building) building = intro(T) || qs.has('build');
+  const built = clamp((T - INTRO.end + .3) / .5);     // the cursors come in once the rooms are up
+
+  // camera state: fly straight from wherever the camera is to the chosen scene; the text is called in just before it lands
+  p = Math.min(1, p + dt / dur); { const f = ease(p); cur = blend(from, snap(toIdx), f); lift = Math.sin(Math.PI * f) * liftAmt; }
+  if (!arrived && p >= .6 && T >= INTRO.textAt) { arrived = true; dispatchEvent(new CustomEvent('stage:arrive', { detail: toIdx })); }
+  const act = activeIdx();
+
+  camera.position.copy(cur.focus).addScaledVector(cur.dir, cur.dist); camera.position.y += lift;
+  camera.lookAt(cur.focus);
+  const W = innerWidth, H = innerHeight;
+  camera.setViewOffset(W, H, cur.shift * W, -cur.drop * H, W, H);
+  camera.updateMatrixWorld();
+
+  // layer lighting
+  const ROOM_LAYERS = { prod: ['interface'], proc: ['algorithm', 'vector', 'ranker'], data: ['data'], team: ['team'] };
+  const roomW = {}; Object.keys(ROOM_LAYERS).forEach(k => roomW[k] = Math.max(...ROOM_LAYERS[k].map(l => cur.w[l])));   // a room is as lit as its most lit layer
+  LAYERS.forEach(l => reg[l].forEach(m => {
+    if (m.userData.floor) { const w = roomW[m.userData.room]; m.opacity = BUILT_FADE + (1 - BUILT_FADE) * w; m.depthWrite = w > .5;   // floors fade and darken with their room
+      m.color.copy(m.userData.base).multiplyScalar(.22 + .78 * w); return; }
+    m.opacity = m.userData.o * (ITEM_FADE + (1 - ITEM_FADE) * cur.w[l]); m.depthWrite = cur.w[l] > .5 && m.userData.o === 1; }));
+  const dark = isDark(), night = cur.night * (dark ? 1 : .55);
+  const minW = Math.min(...LAYERS.map(l => cur.w[l])), focused = minW < .5;   // a single room in focus: the rest of the building dims
+  const edgeF = clamp((1 - minW) / .84);   // 0 with every room lit → 1 with one room in focus (others at .16); eases with the camera
+  const edgeC = 1 - (1 - EDGE_DIM) * edgeF;
+  owned.forEach(m => {                                     // walls, plinth and light strips: as lit as the most lit room they belong to
+    if (m.userData.outer) { m.opacity = 1 - (1 - OUTER_FADE) * edgeF; m.depthWrite = edgeF < .5; }   // the outer ring dims as a whole
+    else { const w = Math.max(...m.userData.rooms.map(k => roomW[k])); m.opacity = BUILT_FADE + (1 - BUILT_FADE) * w; m.depthWrite = w > .5; }
+    if (m.userData.base) m.color.copy(m.userData.base).multiplyScalar(edgeC);
+  });
+  hemi.intensity = (dark ? .55 : 1.1) * (1 - .65 * night) * (focused ? .6 : 1); key.intensity = (dark ? 2 : 2.6) * (1 - .7 * night);
+  lamp.intensity = 5 * night;
+
+  // ambient motion
+  boardT = t % 9;
+  joeyTick(dt, t); animProd(t); animProc(t); animData(t); typeHands(t);
+  sendFlash = Math.max(0, sendFlash - dt);
+  scene.updateMatrixWorld();
+
+  // Joey's script for the active scene (scenes reset their props when he leaves)
+  if (act !== lastActive) { SCRIPTS.forEach((s, i) => { if (i !== act && s.reset) s.reset(); }); lastActive = act; }
+  SCRIPTS.forEach((s, i) => { if (i !== act && s.reset && i === 2) s.reset(); });   // the threshold eases back home
+  const sc = SCRIPTS[act];
+  let target;
+  if (sc.custom) target = sc.custom(t).pos;
+  else {
+    const r = runScript(sc.wps, t); target = r.pos;
+    if (sc.apply) sc.apply(r, t);
+    const k = act + ':' + r.loop + ':' + r.j;
+    if (r.phase === 'hold' && sc.wps[r.j].click && k !== lastClick) { lastClick = k; ripple(joey); if (sc.onClick) sc.onClick(r.j); }
+  }
+  placeCursor(joey, target, sc.hidden ? 0 : built, dt);
+  { const a = joeyZoomFade();   // gone early in the dive into the laptop
+    people.Joey.g.visible = a > .01;
+    joeyFade.forEach(([m, src]) => { m.color.copy(src.color); m.emissive.copy(src.emissive); m.emissiveIntensity = src.emissiveIntensity; m.roughness = src.roughness; m.metalness = src.metalness; m.opacity = a; m.depthWrite = a > .99; }); }
+  // focus blur: a backdrop-blur veil over the canvas with a hole cut where Joey's screen is
+  if (cur.zoom > .02) {
+    const L = laptops.Joey; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    [[-.23, -.15], [.23, -.15], [.23, .15], [-.23, .15]].forEach(([a, b]) => {
+      tmp.copy(L.localToWorld(V(a, b, .012))).project(camera);
+      const x = (tmp.x + 1) / 2 * innerWidth, y = (1 - tmp.y) / 2 * innerHeight;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    });
+    veil.style.display = 'block'; veil.style.setProperty('--z', cur.zoom.toFixed(3));
+    veil.style.clipPath = `path(evenodd, 'M0 0H${innerWidth}V${innerHeight}H0Z M${x0} ${y0}H${x1}V${y1}H${x0}Z')`;
+  } else veil.style.display = 'none';
+  placeCursor(mates[0], board.at(40 + Math.sin(t * .7) * 18, 50 + Math.sin(t * 1.1) * 26), cur.others * built, dt);
+  placeCursor(mates[1], laptops.Eng.localToWorld(V(Math.sin(t * .8) * .15, Math.sin(t * 1.3) * .08, .03)), cur.others * built, dt);
+
+  // redraw canvases at ~20 fps, and only those in a lit room
+  if (now - lastDraw > 50) {
+    lastDraw = now; const pal = P();
+    canvasList.forEach(s => { if (s.layer && cur.w[s.layer] < .3 && s.drawn) return; s.drawn = 1; const c = s.ctx; c.setTransform(s.scale, 0, 0, s.scale, 0, 0); s.draw(c, t % 8, pal); s.tex.needsUpdate = true; });
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+const tmp = new THREE.Vector3();
+const veil = document.getElementById('veil');
+function placeCursor(c, world, vis, dt) {
+  tmp.copy(world).project(camera);
+  const x = (tmp.x + 1) / 2 * innerWidth, y = (1 - tmp.y) / 2 * innerHeight, behind = tmp.z > 1;
+  if (c.sx === null) { c.sx = x; c.sy = y; }
+  const k = Math.min(1, dt * 14); c.sx += (x - c.sx) * k; c.sy += (y - c.sy) * k;
+  c.el.style.transform = 'translate(' + (c.sx - 2).toFixed(1) + 'px,' + (c.sy - 2).toFixed(1) + 'px)';
+  c.el.style.opacity = behind ? 0 : clamp(vis);
+}
+requestAnimationFrame(frame);
+// ---------- ?tune=1: a camera tuner for the scene on screen (dev only; without the flag nothing below runs) ----------
+// Sliders edit SCENES live (snap() reads them every frame), so the real camera, layout and blur update as you drag.
+// "Copy" puts the scene's camera line on the clipboard, ready to paste back into SCENES.
+// On the view itself (hold Ctrl, so scrolling and clicking still work): drag orbits around the focus, Shift+drag pans the
+// focus, Alt+drag moves the framing (shift / drop), the wheel changes the distance. Dragging with the wheel pressed
+// (middle button) pans too, no Ctrl needed: the page has no use for that button.
+if (qs.has('tune')) (function tuner() {
+  const orig = SCENES.map(sc => JSON.parse(JSON.stringify({ focus: sc.focus, dir: sc.dir, dist: sc.dist, shift: sc.shift, drop: sc.drop || 0 })));
+  const box = document.createElement('div'); box.id = 'tuner';
+  const css = document.createElement('style');
+  css.textContent = `#tuner { position: fixed; right: 16px; bottom: 16px; z-index: 9999; width: 320px; max-height: calc(100vh - 32px); overflow: auto;
+      padding: 14px 16px; border-radius: 14px; background: rgba(14,15,12,.94); color: #ecede6; border: 1px solid rgba(255,255,255,.14);
+      font: 12px/1.4 ui-monospace, Consolas, monospace; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+    #tuner h6 { margin: 0 0 4px; font: 700 13px var(--sans, sans-serif); color: #d4f53c; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    #tuner h6 button { flex: none; width: 24px; height: 22px; padding: 0; line-height: 1; }
+    #tuner.min { width: auto; padding: 8px 10px; }
+    #tuner.min h6 { margin: 0; }
+    #tuner.min > :not(h6) { display: none; }
+    #tuner .meta { color: #9b9e93; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; }
+    #tuner label { display: grid; grid-template-columns: 76px 1fr 44px; gap: 8px; align-items: center; margin: 3px 0; }
+    #tuner .meta label { display: inline; }
+    #tuner input[type=range] { width: 100%; accent-color: #d4f53c; }
+    #tuner .v { text-align: right; color: #d4f53c; }
+    #tuner .grp { margin-top: 8px; color: #63675c; }
+    #tuner textarea { width: 100%; height: 104px; margin-top: 10px; resize: none; background: #1a1c17; color: #ecede6; border: 1px solid #2a2d25; border-radius: 8px; font: inherit; padding: 6px 8px; box-sizing: border-box; }
+    #tuner .btns { display: flex; gap: 6px; margin-top: 8px; }
+    #tuner button { flex: 1; padding: 6px 0; border-radius: 8px; border: 1px solid #3a3d34; background: #23261f; color: #ecede6; font: inherit; cursor: pointer; }
+    #tuner button:hover { border-color: #d4f53c; }
+    #tuner .keys { margin-top: 10px; color: #63675c; line-height: 1.6; }
+    #tuner .keys b { color: #9b9e93; font-weight: 600; }
+    .tune-grab, .tune-grab * { cursor: move !important; }
+    .tune-notext .panel, .tune-notext .workhead, .tune-notext .scrim { visibility: hidden !important; }`;
+  document.head.appendChild(css); document.body.appendChild(box);
+  ['wheel', 'keydown', 'touchstart', 'touchend'].forEach(t => box.addEventListener(t, e => e.stopPropagation()));   // don't move the stage
+  const fmt = v => { v = Math.round(v * 1000) / 1000; return String(v).replace(/^(-?)0\./, '$1.'); };
+  const line = sc => `focus: [${sc.focus.map(fmt).join(', ')}], dir: [${sc.dir.map(fmt).join(', ')}], dist: ${fmt(sc.dist)}, shift: ${fmt(sc.shift)}, drop: ${fmt(sc.drop || 0)},`;
+  let ti = toIdx, ctl = [], out = null, min = true;   // starts collapsed: + or H opens it
+  const GLASS = [['glass blur', '--glass-blur', 'px', 0, 30, .5], ['glass dark', '--glass-dark', '', 0, 1, .01]];
+  const COVER = [['zoom', '--cz', '', 1, 4, .01], ['x', '--cx', '%', 0, 100, .5], ['y', '--cy', '%', 0, 100, .5]];
+  const gget = v => parseFloat(getComputedStyle(root).getPropertyValue(v)) || 0;
+  const gline = () => 'glass: ' + GLASS.map(([, v, u]) => `${v}: ${fmt(gget(v))}${u}`).join('; ')
+    + '\ncover: ' + COVER.map(([, v, u]) => `${v}: ${fmt(gget(v))}${u}`).join('; ');
+  const setMin = m => { min = m; box.classList.toggle('min', m); const b = box.querySelector('#tn-min'); if (b) { b.textContent = m ? '+' : '–'; b.title = (m ? 'Show' : 'Hide') + ' the tuner (H)'; } };
+  function sync() { ctl.forEach(c => { c.r.value = c.get(); c.v.textContent = fmt(c.get()); }); if (out) out.value = line(SCENES[ti]) + '\n' + gline(); }
+  function build(i) {
+    const sc = SCENES[i], o = orig[i]; ti = i; ctl = [];
+    if (sc.drop === undefined) sc.drop = 0;
+    box.innerHTML = `<h6><span>${i} · ${sc.name}</span><button id="tn-min" type="button"></button></h6><div class="meta"><span>${innerWidth} × ${innerHeight}</span>
+      <span><input type="checkbox" id="tn-hide"> <label for="tn-hide">hide text</label></span></div>`;
+    const rows = [
+      ['glass (all sections)', GLASS.map(([name, v, u, min, max, step]) => [name, () => gget(v), x => root.style.setProperty(v, x + u), min, max, step])],
+      ['cover (project 01)', COVER.map(([name, v, u, min, max, step]) => [name, () => gget(v), x => root.style.setProperty(v, x + u), min, max, step])],
+      ['focus', ['x', 'y', 'z'].map((a, k) => [a, () => sc.focus[k], v => sc.focus[k] = v, o.focus[k] - 8, o.focus[k] + 8, .05])],
+      ['dir', ['x', 'y', 'z'].map((a, k) => [a, () => sc.dir[k], v => sc.dir[k] = v, -2, 2, .01])],
+      ['frame', [['dist', () => sc.dist, v => sc.dist = v, .5, Math.max(60, o.dist * 2), .1],
+                 ['shift', () => sc.shift, v => sc.shift = v, -.5, .5, .005],
+                 ['drop', () => sc.drop, v => sc.drop = v, -.5, .5, .005]]],
+    ];
+    out = document.createElement('textarea'); out.readOnly = true;
+    rows.forEach(([g, items]) => {
+      const h = document.createElement('div'); h.className = 'grp'; h.textContent = g; box.appendChild(h);
+      items.forEach(([name, get, set, min, max, step]) => {
+        const l = document.createElement('label'), r = document.createElement('input'), v = document.createElement('span');
+        r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = get(); v.className = 'v'; v.textContent = fmt(get());
+        r.addEventListener('input', () => { set(+r.value); v.textContent = fmt(+r.value); out.value = line(sc) + '\n' + gline(); });
+        l.append(name, r, v); box.appendChild(l); ctl.push({ r, v, get });
+      });
+    });
+    out.value = line(sc) + '\n' + gline(); box.appendChild(out);
+    const btns = document.createElement('div'); btns.className = 'btns';
+    const copy = document.createElement('button'), reset = document.createElement('button');
+    copy.textContent = 'Copy'; reset.textContent = 'Reset';
+    copy.onclick = () => { out.select(); (navigator.clipboard ? navigator.clipboard.writeText(out.value) : Promise.reject()).catch(() => document.execCommand('copy'));
+      copy.textContent = 'Copied'; setTimeout(() => copy.textContent = 'Copy', 1200); };
+    reset.onclick = () => { Object.assign(sc, JSON.parse(JSON.stringify(o))); GLASS.concat(COVER).forEach(([, v]) => root.style.removeProperty(v)); build(i); };
+    btns.append(copy, reset); box.appendChild(btns);
+    const keys = document.createElement('div'); keys.className = 'keys';
+    keys.innerHTML = '<b>H</b>: hide / show this panel<br><b>Ctrl</b> + drag: orbit<br><b>Wheel press</b> + drag (or <b>Ctrl+Shift</b> + drag): pan<br><b>Ctrl+Alt</b> + drag: framing (shift / drop)<br><b>Ctrl</b> + wheel: distance';
+    box.appendChild(keys);
+    box.querySelector('#tn-min').onclick = () => setMin(!min); setMin(min);
+    const hide = box.querySelector('#tn-hide'); hide.checked = root.classList.contains('tune-notext');
+    hide.onchange = () => root.classList.toggle('tune-notext', hide.checked);
+  }
+  addEventListener('stage:go', e => build(e.detail));
+  build(toIdx);
+
+  // direct manipulation on the view, only while Ctrl is held
+  let drag = null;
+  const grab = on => root.classList.toggle('tune-grab', on);
+  addEventListener('keydown', e => { if (e.key === 'Control') grab(true);
+    if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.altKey && !e.metaKey && !(e.target.closest && e.target.closest('input, textarea'))) setMin(!min); });
+  addEventListener('keyup', e => { if (e.key === 'Control') grab(false); });
+  addEventListener('blur', () => grab(false));
+  addEventListener('pointerdown', e => {
+    if (box.contains(e.target)) return;
+    const mid = e.button === 1;
+    if (!mid && !e.ctrlKey) return;
+    e.preventDefault(); e.stopPropagation();
+    drag = { x: e.clientX, y: e.clientY, mode: mid || e.shiftKey ? 'pan' : e.altKey ? 'frame' : 'orbit' };
+  }, true);
+  ['mousedown', 'auxclick'].forEach(t => addEventListener(t, e => { if (e.button === 1 && !box.contains(e.target)) e.preventDefault(); }, true));   // no autoscroll, no new tab
+  addEventListener('click', e => { if (e.ctrlKey && !box.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);   // no link opening mid-tune
+  addEventListener('pointerup', () => { drag = null; }, true);
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const sc = SCENES[ti], dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.mode === 'orbit') {                           // turn the direction around the focus: yaw with x, pitch with y
+      const d = V3(sc.dir), r = d.length() || 1;
+      let yaw = Math.atan2(d.x, d.z), pitch = Math.asin(clamp(d.y / r, -1, 1));
+      yaw -= dx * .006; pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * .006));
+      sc.dir = [Math.sin(yaw) * Math.cos(pitch) * r, Math.sin(pitch) * r, Math.cos(yaw) * Math.cos(pitch) * r];
+    } else if (drag.mode === 'pan') {                      // slide the focus in the view plane, so the scene follows the hand
+      const fwd = V3(sc.dir).normalize().negate(), right = fwd.clone().cross(V(0, 1, 0)).normalize(), up = right.clone().cross(fwd).normalize();
+      const k = sc.dist * .0015;                           // dist and focus share the room's scale, so this stays room-local
+      const f = V3(sc.focus).addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+      sc.focus = [f.x, f.y, f.z];
+    } else {                                              // framing: the scene moves with the hand
+      sc.shift = clamp(sc.shift - dx / innerWidth, -.5, .5); sc.drop = clamp((sc.drop || 0) + dy / innerHeight, -.5, .5);
+    }
+    sync();
+  }, true);
+  addEventListener('wheel', e => {
+    if (!e.ctrlKey || box.contains(e.target)) return;
+    e.preventDefault(); e.stopImmediatePropagation();     // not the page zoom, not the stage
+    const sc = SCENES[ti]; sc.dist = Math.max(.5, sc.dist * Math.exp(e.deltaY * .001)); sync();
+  }, { capture: true, passive: false });
+})();
+})();
+</script>
 </body>
 </html>

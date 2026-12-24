@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Platform Migration · Joey Yang</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-lime.css">
+<link rel="stylesheet" href="case-lime.css">
+<script src="fx.js" defer></script>
+</head>
+<body class="v2">
+<nav class="top"><div class="wrap">
+  <a class="logo" href="index.html">Joey Yang</a>
+  <ul><li><a class="on" href="index.html#projects" aria-current="page">Projects</a></li><li><a href="index.html#principles">Work Philosophy</a></li><li><a href="index.html#words">Endorsements</a></li><li><a href="index.html#contact">Contact</a></li></ul>
+  <div class="progress-track"><div class="progress"></div></div>
+</div></nav>
+
+<header class="c-hero photo spot" style="--room: image-set(url(assets/migration-scene-1400.jpg?v=3) 1x, url(assets/migration-cover.jpg?v=3) 1.5x, url(assets/migration-scene.jpg?v=3) 2x); --room-blur: 0px; --spot-x: 73%; --spot-y: 44%; --spot-w: 30%; --spot-h: 56%; --spot-b0: 10%; --spot-b1: 32%; background-size: 44% auto; background-position: right 40px top 40px">
+  <div class="wrap">
+    <a class="back-top" href="index.html#migration"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All projects</a>
+    <h1>Data Platform Migration</h1>
+    <p class="lead">Search's ranking features and the team's metrics moved to a new cloud platform and a new data source, with each one checked so that search kept behaving the same.</p>
+    <div class="facts">
+      <div><small>timeline</small><b>Sep 2024 – mid 2025</b></div>
+      <div><small>role</small><b>Data Scientist: rewrite, validation, cutover</b></div>
+      <div><small>scope</small><b>~10 search data pipelines</b></div>
+      <div><small>stack</small><b>AWS EMR · PySpark · Hive · S3 · EC2 · GA event data</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <aside class="toc">
+    <ol>
+      <li><a href="#tldr">TL;DR</a></li>
+      <li><a href="#context">Context</a></li>
+      <li><a href="#role">My role</a></li>
+      <li><a href="#shape">Before and after</a></li>
+      <li><a href="#decisions">Key decisions</a></li>
+      <li><a href="#reliability">Validation &amp; ops</a></li>
+      <li><a href="#results">Results</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <section id="tldr" class="reveal">
+      <div class="ch">00 · tl;dr</div>
+      <h2>Same features, new everything underneath</h2>
+      <p>When Yahoo's Taiwan e-commerce business separated from Yahoo's global infrastructure, the shared on-prem Hadoop cluster and the in-house tracking data were going away. I rewrote the search data pipelines for <strong>AWS EMR</strong> on <strong>Google Analytics event data</strong>, validated each one by what it measures, and cut them over one at a time. The same groundwork later made the <a href="project-2-search.html#precision">LLM grading pipeline</a> possible.</p>
+      <div class="tldr">
+        <div><span>Search data pipelines rewritten and migrated</span><b>~10</b></div>
+        <div><span>Systems changed at once: compute, scheduler, data source, model serving</span><b>4</b></div>
+        <div><span>Cutover, each job validated and backfilled first</span><b>1 by 1</b></div>
+      </div>
+    </section>
+
+    <section id="context" class="reveal">
+      <div class="ch">01 · context</div>
+      <h2>4 things changed at once</h2>
+      <p>The pipelines in scope fed live features: click feedback and ranking boosts that search used every day, related searches, and the search metrics the team made decisions with. The separation changed everything under them at the same time.</p>
+      <div class="ctx3 four side">
+        <div><svg class="sic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a4.5 4.5 0 0 0 .6-8.96A6.5 6.5 0 0 0 5.6 9.3 4.6 4.6 0 0 0 7 18.5z"/></svg><div><h3><b class="n">01</b>Compute</h3><p>The shared on-prem Hadoop cluster was going away, so every job had to run on AWS EMR.</p></div></div>
+        <div><svg class="sic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><div><h3><b class="n">02</b>Scheduler</h3><p>Jobs ran on Apache Oozie, which was reaching end of life. They moved to EMR jobs on a scheduler.</p></div></div>
+        <div><svg class="sic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="5" y="13" width="3" height="7" rx=".8"/><rect x="10.5" y="9" width="3" height="11" rx=".8"/><rect x="16" y="4" width="3" height="16" rx=".8"/></svg><div><h3><b class="n">03</b>Data source</h3><p>In-house tracking gave way to Google Analytics event data, which counts sessions differently.</p></div></div>
+        <div><svg class="sic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg><div><h3><b class="n">04</b>Model serving</h3><p>Models hosted on the legacy ML platform had to move to the new AWS environment.</p></div></div>
+      </div>
+    </section>
+
+    <section id="role" class="reveal">
+      <div class="ch">02 · my role</div>
+      <h2>What I owned, who I built it with</h2>
+      <div class="role-me">
+        <h3 class="rm-head">My part: Data Scientist, owner of the search data pipelines' migration</h3>
+        <ol class="rm-list"><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Pipeline rewrite</b><span>Rewrote and migrated about ten search data pipelines to AWS EMR.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>Schema redesign</b><span>Redesigned Hive table schemas, partitioning and joins, instead of porting line by line.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Validation</b><span>Checked each pipeline against the old one by what it measures, and re-tuned thresholds by coverage.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Cutover &amp; backfill</b><span>Switched jobs over one at a time, backfilling downstream data first.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Model servers to EC2</b><span>Moved our model servers onto the new AWS environment.</span></li><li><b><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 5.4L19.5 9.5l-5.4 2.1L12 17l-2.1-5.4L4.5 9.5l5.4-2.1z"/></svg>LLM API access</b><span>Enabled LLM API calls from EMR jobs, the groundwork for LLM grading.</span></li></ol>
+      </div>
+      <div class="role-team-h">Worked with</div>
+      <div class="role-team three"><div><small>BI team</small><p>Built the upstream Google Analytics event data for the Taiwan business.</p></div><div><small>Backend engineers</small><p>Deployment setup such as Terraform and authentication. I built on their earlier work and reviews when wiring up our own jobs.</p></div><div><small>Platform team</small><p>Set up the AWS environment the jobs and model servers run on (EMR, EC2).</p></div></div>
+    </section>
+
+    <section id="shape" class="reveal">
+      <div class="ch">03 · before and after</div>
+      <h2>From a shared cluster to EMR on AWS</h2>
+      <p>Every layer under the search features changed, while the features themselves stayed the same.</p>
+      <figure class="arch-fig"><svg class="arch" viewBox="0 0 890 300" role="img" aria-label="Before: in-house tracking data processed on an on-prem Hadoop cluster in Scala, Pig and Hive, scheduled by Oozie, feeding search features and metrics. After: Google Analytics event data prepared by the BI team, processed on AWS EMR with Hive and PySpark on S3, run by a scheduler with Slack alerts, feeding the same search features and metrics; EMR jobs call model servers on EC2 and an LLM API."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="currentColor"/></marker></defs><text class="grp l" x="10" y="18">BEFORE</text><text class="grp l" x="10" y="138">AFTER</text><g class="e"><path d="M210 58H246"/><path d="M470 58H506"/><path d="M680 58H700V108H716"/><path d="M210 178H246"/><path d="M470 178H506"/><path d="M680 178H700V140H716"/><path d="M330 206V236"/><path d="M450 206V264H506"/></g><g class="n mute"><rect x="10" y="30" width="200" height="56" rx="10"/><g class="ic" transform="translate(24 47.8) scale(0.85)"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></g><text class="t l" x="54.4" y="55.0">In-house tracking</text><text class="s l" x="54.4" y="72.0">search events</text></g><g class="n mute"><rect x="250" y="30" width="220" height="56" rx="10"/><g class="ic" transform="translate(264 47.8) scale(0.85)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></g><text class="t l" x="294.4" y="55.0">On-prem Hadoop</text><text class="s l" x="294.4" y="72.0">Scala · Pig · Hive</text></g><g class="n mute"><rect x="510" y="30" width="170" height="56" rx="10"/><g class="ic" transform="translate(524 47.8) scale(0.85)"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></g><text class="t l" x="554.4" y="55.0">Oozie</text><text class="s l" x="554.4" y="72.0">scheduler</text></g><g class="n card"><rect x="720" y="84" width="160" height="80" rx="10"/><g class="ic" transform="translate(734 113.8) scale(0.85)"><path d="M4 6h16M4 12h11M4 18h6"/></g><text class="t l" x="764.4" y="121.0">Search features</text><text class="s l" x="764.4" y="138.0">ranking · metrics</text></g><g class="n"><rect x="10" y="150" width="200" height="56" rx="10"/><g class="ic" transform="translate(24 167.8) scale(0.85)"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></g><text class="t l" x="54.4" y="175.0">GA event data</text><text class="s l" x="54.4" y="192.0">prepared by BI</text></g><g class="n agent"><rect x="250" y="150" width="220" height="56" rx="10"/><g class="ic" transform="translate(264 167.8) scale(0.85)"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.5 4.5 0 0 0 7 18z"/></g><text class="t l" x="294.4" y="175.0">AWS EMR</text><text class="s l" x="294.4" y="192.0">Hive · PySpark on S3</text></g><g class="n"><rect x="510" y="150" width="170" height="56" rx="10"/><g class="ic" transform="translate(524 167.8) scale(0.85)"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></g><text class="t l" x="554.4" y="175.0">Scheduler</text><text class="s l" x="554.4" y="192.0">Slack alerts</text></g><g class="n"><rect x="250" y="236" width="180" height="56" rx="10"/><g class="ic" transform="translate(264 253.8) scale(0.85)"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></g><text class="t l" x="294.4" y="261.0">Model servers</text><text class="s l" x="294.4" y="278.0">on EC2</text></g><g class="n"><rect x="510" y="236" width="170" height="56" rx="10"/><g class="ic spark" transform="translate(524 253.8) scale(0.85)"><path d="M12 2l2.1 5.4L19.5 9.5l-5.4 2.1L12 17l-2.1-5.4L4.5 9.5l5.4-2.1z"/></g><text class="t l" x="554.4" y="261.0">LLM API</text><text class="s l" x="554.4" y="278.0">from EMR jobs</text></g></svg><figcaption>fig 1 · the same search features, before and after · dashed: retired</figcaption></figure>
+    </section>
+
+    <section id="decisions" class="reveal">
+      <div class="ch">04 · key decisions</div>
+      <h2>Redesign, validate, then switch</h2>
+      <p>With every layer changing at once, each decision aimed at the same thing: keep search behaving the same, and leave the team something easier to maintain.</p>
+
+      <h3 class="dec-h"><small>Decision 01</small>Redesign, don't just port</h3>
+      <div class="dec"><small>why</small><p>Jobs mixed Scala, Pig and Hive, which was hard for the rest of the team to maintain.</p></div>
+      <div class="dec"><small>result</small><p>SQL-shaped jobs got redesigned Hive schemas, with new partitioning and joins. Jobs that call the model server API, or hit Hive 1.2's limits on CTEs and map types, were rewritten in PySpark. The data team now builds jobs on EMR one consistent way.</p></div>
+
+      <h3 class="dec-h"><small>Decision 02</small>Validate on the metric, not the row count</h3>
+      <div class="dec"><small>why</small><p>GA and in-house tracking define a session differently, so views, clicks and every metric built on them shifted in scale. The numbers would never match exactly.</p></div>
+      <ol class="steps">
+        <li><strong>Compare volumes over a test window:</strong> about 7 days of GA-based funnel data against the old pipeline, where possible, before trusting it.</li>
+        <li><strong>Re-tune thresholds by coverage:</strong> ranking boosts only apply above a funnel threshold. On the new scale, the old thresholds would have silently changed how many queries got boosted, so I set each new threshold from coverage.</li>
+        <li><strong>Drop what nobody uses:</strong> auditing each pipeline's consumers turned up unused columns, which I removed instead of migrating.</li>
+      </ol>
+      <figure class="arch-fig"><svg class="arch" viewBox="0 6 890 206" role="img" aria-label="Illustration: queries sorted by funnel count with a boost threshold. On the old source, 7 queries clear the threshold. On the new source, counts come out at a smaller scale, so the same threshold boosts only 4. Re-tuning the threshold by coverage boosts 7 again."><text class="grp" x="150" y="24">old source</text><path d="M20 176H280" style="stroke:currentColor;stroke-width:1.2;opacity:.6"/><rect x="24" y="40.0" width="11" height="136.0" rx="2" style="fill:var(--lime)"/><rect x="40" y="60.4" width="11" height="115.6" rx="2" style="fill:var(--lime)"/><rect x="56" y="77.7" width="11" height="98.3" rx="2" style="fill:var(--lime)"/><rect x="72" y="92.5" width="11" height="83.5" rx="2" style="fill:var(--lime)"/><rect x="88" y="105.0" width="11" height="71.0" rx="2" style="fill:var(--lime)"/><rect x="104" y="115.7" width="11" height="60.3" rx="2" style="fill:var(--lime)"/><rect x="120" y="124.7" width="11" height="51.3" rx="2" style="fill:var(--lime)"/><rect x="136" y="132.4" width="11" height="43.6" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="152" y="138.9" width="11" height="37.1" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="168" y="144.5" width="11" height="31.5" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="184" y="149.2" width="11" height="26.8" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="200" y="153.2" width="11" height="22.8" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="216" y="156.7" width="11" height="19.3" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="232" y="159.6" width="11" height="16.4" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="248" y="162.0" width="11" height="14.0" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="264" y="164.1" width="11" height="11.9" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><path d="M14 128.0H286" style="stroke:var(--lime);stroke-width:1.3;stroke-dasharray:4 4;fill:none"/><text class="lab" x="150" y="200">threshold → 7 queries boosted</text><text class="grp" x="445" y="24">new source, same threshold</text><path d="M315 176H575" style="stroke:currentColor;stroke-width:1.2;opacity:.6"/><rect x="319" y="94.4" width="11" height="81.6" rx="2" style="fill:var(--lime)"/><rect x="335" y="106.6" width="11" height="69.4" rx="2" style="fill:var(--lime)"/><rect x="351" y="117.0" width="11" height="59.0" rx="2" style="fill:var(--lime)"/><rect x="367" y="125.9" width="11" height="50.1" rx="2" style="fill:var(--lime)"/><rect x="383" y="133.4" width="11" height="42.6" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="399" y="139.8" width="11" height="36.2" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="415" y="145.2" width="11" height="30.8" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="431" y="149.8" width="11" height="26.2" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="447" y="153.8" width="11" height="22.2" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="463" y="157.1" width="11" height="18.9" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="479" y="159.9" width="11" height="16.1" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="495" y="162.3" width="11" height="13.7" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="511" y="164.4" width="11" height="11.6" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="527" y="166.1" width="11" height="9.9" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="543" y="167.6" width="11" height="8.4" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="559" y="168.9" width="11" height="7.1" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><path d="M309 128.0H581" style="stroke:var(--lime);stroke-width:1.3;stroke-dasharray:4 4;fill:none"/><text class="lab" x="445" y="200">same threshold → only 4</text><text class="grp" x="740" y="24">new source, re-tuned</text><path d="M610 176H870" style="stroke:currentColor;stroke-width:1.2;opacity:.6"/><rect x="614" y="94.4" width="11" height="81.6" rx="2" style="fill:var(--lime)"/><rect x="630" y="106.6" width="11" height="69.4" rx="2" style="fill:var(--lime)"/><rect x="646" y="117.0" width="11" height="59.0" rx="2" style="fill:var(--lime)"/><rect x="662" y="125.9" width="11" height="50.1" rx="2" style="fill:var(--lime)"/><rect x="678" y="133.4" width="11" height="42.6" rx="2" style="fill:var(--lime)"/><rect x="694" y="139.8" width="11" height="36.2" rx="2" style="fill:var(--lime)"/><rect x="710" y="145.2" width="11" height="30.8" rx="2" style="fill:var(--lime)"/><rect x="726" y="149.8" width="11" height="26.2" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="742" y="153.8" width="11" height="22.2" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="758" y="157.1" width="11" height="18.9" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="774" y="159.9" width="11" height="16.1" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="790" y="162.3" width="11" height="13.7" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="806" y="164.4" width="11" height="11.6" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="822" y="166.1" width="11" height="9.9" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="838" y="167.6" width="11" height="8.4" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><rect x="854" y="168.9" width="11" height="7.1" rx="2" style="fill:color-mix(in srgb,var(--text) 18%,transparent)"/><path d="M604 147.2H876" style="stroke:var(--lime);stroke-width:1.3;stroke-dasharray:4 4;fill:none"/><text class="lab" x="740" y="200">re-tuned → 7 again</text></svg><figcaption>fig 2 · re-tuning a boost threshold by coverage · illustrative</figcaption></figure>
+      <div class="dec"><small>result</small><p>Boosts reached about as many queries as before, so ranking kept behaving the same on the new source.</p></div>
+
+      <h3 class="dec-h"><small>Decision 03</small>Cut over job by job, with backfill</h3>
+      <div class="dec"><small>why</small><p>Search features and reports depended on these jobs, so each switch had to keep their data intact.</p></div>
+      <ol class="steps">
+        <li>The BI team first built the GA event data for the Taiwan business.</li>
+        <li>I rewrote each job on EMR against the new source and validated it.</li>
+        <li>Once a job was ready, I <strong>backfilled</strong> the downstream data it fed.</li>
+        <li>Then that job switched over in full.</li>
+      </ol>
+      <div class="dec"><small>result</small><p>Each change stayed small and testable, and consumers kept continuous history on the new source.</p></div>
+
+      <h3 class="dec-h"><small>Decision 04</small>Set up for what comes next</h3>
+      <div class="dec"><small>built</small><p>Moved our model servers onto EC2, in an environment the platform team set up, and enabled LLM API access from EMR jobs with credentials from Secrets Manager.</p></div>
+      <div class="dec"><small>result</small><p>This is what made the batch <a href="project-2-search.html#precision">LLM grading pipeline</a> possible a few months later.</p></div>
+    </section>
+
+    <section id="reliability" class="reveal">
+      <div class="ch">05 · validation &amp; operations</div>
+      <h2>Checked before the switch, watched after it</h2>
+      <div class="two-col">
+        <div><small>before cutover</small><ul>
+          <li><strong>Volume comparison</strong> against the old pipeline over a test window</li>
+          <li><strong>Thresholds re-tuned</strong> by coverage, not copied</li>
+          <li><strong>Downstream backfill</strong> before consumers switched</li>
+        </ul></div>
+        <div><small>after cutover</small><ul>
+          <li><strong>One scheduler</strong> for every job, replacing Oozie</li>
+          <li><strong>Failure alerts</strong> to the team's Slack channel</li>
+          <li><strong>One way to run and monitor jobs</strong> across the data team</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section id="results" class="reveal">
+      <div class="ch">06 · results</div>
+      <h2>What shipped</h2>
+      <ul>
+        <li><strong>Search pipelines on AWS EMR:</strong> <b class="k">~10 pipelines</b> rewritten, migrated and launched.</li>
+        <li><strong>New data source:</strong> search features and metrics <b class="k">continued on GA event data</b>, with boost thresholds re-tuned for its scale.</li>
+        <li><strong>Leaner data:</strong> <b class="k">unused columns dropped</b> instead of migrated.</li>
+        <li><strong>Team practice:</strong> <b class="k">one consistent way</b> of building and running jobs on EMR across the data team.</li>
+        <li><strong>Groundwork:</strong> model serving on EC2 and LLM API access from EMR, which <b class="k">enabled the LLM grading pipeline</b>.</li>
+      </ul>
+    </section>
+    <nav class="next" aria-label="More projects">
+      <a class="prev" href="project-2-search.html"><span class="arr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></span><span><small>previous · 02</small><b>Search Relevance</b></span></a>
+      <a class="fwd" href="index.html#projects"><span><small>all projects</small><b>Back to the overview</b></span><span class="arr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </nav>
+  </article>
+</div>
+
+<footer class="cover" id="contact">
+  <div class="wrap">
+    <h2>Let's build the next one</h2>
+    <p>Happy to walk through the design in more depth.</p>
+    <div class="results">
+      <a href="mailto:n8224268@gmail.com"><span class="ic" title="Email"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span><b>n8224268@gmail.com</b></a>
+      <a href="https://www.linkedin.com/in/%E5%96%AC%E9%88%9E-%E6%A5%8A-a25b63141/"><span class="ic" title="Linkedin"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></span><b>LinkedIn profile</b></a>
+      <a href="https://github.com/joeyyyang"><span class="ic" title="Github"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span><b>joeyyyang</b></a>
+      <a href="#"><span class="ic" title="Resume"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></span><b>Download PDF</b></a>
+    </div>
+    <div class="legal"><span>© 2027 Joey Yang</span></div>
+  </div>
+</footer>
+</body>
+</html>

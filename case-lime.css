@@ -1,0 +1,439 @@
+/* case-lime.css: the project pages in the home page's look. Loaded after style.css and theme-lime.css. Dark theme only, like the home page */
+
+/* the home page's container: 1320px wide with 40px gutters (18px on narrow screens); the nav pill spans the same 1240px
+   content box, so its edges line up with the text and cards below */
+:root { --gut: 40px; --box: 1320px; }
+@media (max-width: 900px) { :root { --gut: 18px; } }
+.wrap { max-width: var(--box); padding-left: var(--gut); padding-right: var(--gut); }
+nav.top { padding: 0 var(--gut); }
+
+/* nav: the same floating pill as the home page */
+nav.top { position: sticky; top: 12px; background: none; backdrop-filter: none; border: 0; }
+nav.top.scrolled { border: 0; }
+nav.top .wrap { height: 56px; max-width: calc(var(--box) - 2 * var(--gut)); padding: 0 10px 0 22px; border-radius: 999px; border: 1px solid var(--line); }
+/* reading progress: runs along the straight part of the pill's bottom edge only (the pill is 56px tall, so its ends curve over 28px) */
+nav.top .wrap { position: relative; }   /* the track is placed on the pill, not the full-width nav */
+nav.top .progress-track { position: absolute; left: 28px; right: 28px; bottom: -1px; height: 2px; pointer-events: none; }
+nav.top .progress { left: 0; bottom: 0; border-radius: 2px; background: var(--lime); }
+
+/* headings in the home page's tighter, heavier cut */
+.c-hero h1 { font-weight: 800; letter-spacing: -.04em; line-height: 1.04; }
+.doc h2 { letter-spacing: -.03em; }
+
+/* back cover: dark, like the home page's contact, with lime as the only accent (was a blue gradient) */
+footer.cover, [data-theme="dark"] footer.cover { background: var(--soft); color: var(--text); border-top: 1px solid var(--line); }
+footer.cover h2 { font-weight: 800; letter-spacing: -.04em; }
+footer.cover p { color: var(--muted); opacity: 1; }
+footer.cover .end { color: var(--lime); opacity: 1; }
+
+/* ---------- v2 (trial on project 1): the room's render as the header, sections as frosted cards like the home page ---------- */
+/* header: the room from the home page's camera, title over its dark left side; the image fades into the page at the left and bottom */
+.v2 .c-hero { min-height: min(82vh, 780px); display: flex; align-items: flex-end; border-bottom: 0; margin-top: -68px;   /* runs up under the floating nav */
+  background: var(--bg) var(--room) no-repeat right center / cover; }
+.v2 .c-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  backdrop-filter: blur(var(--room-blur, 5px)); -webkit-backdrop-filter: blur(var(--room-blur, 5px));   /* softens the room so it doesn't compete with the title */
+  background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 30%, transparent 62%),
+              linear-gradient(0deg, var(--bg) 0%, transparent 38%); }
+.v2 .c-hero .wrap { width: 100%; padding-top: 140px; padding-bottom: 56px; }
+.v2 .c-hero h1 { max-width: none; font-size: clamp(38px, 5vw, 68px); }
+.v2 .c-hero .lead { max-width: max(50%, 560px); text-wrap: pretty; color: color-mix(in srgb, var(--text) 75%, var(--muted)); }   /* wraps by half the page width (narrow screens: the full width) */
+.v2 .facts { border-radius: 20px; background: color-mix(in srgb, var(--card) 70%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* sections: dark frosted cards on the page, with the home page's blur-in as they scroll into view */
+.v2 .doc { padding-top: 24px; gap: 48px; }
+.v2 article { max-width: none; display: flex; flex-direction: column; gap: 20px; }
+.v2 article section { padding: 36px 40px 34px; border: 1px solid var(--line); border-radius: 24px;
+  background: color-mix(in srgb, var(--card) 72%, transparent); box-shadow: var(--shadow); scroll-margin-top: 96px; }
+.v2 article section > :last-child { margin-bottom: 0; }
+.v2 article h2 { margin-top: 10px; }
+.v2 .tldr div { border-radius: 16px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+/* previous / next project: cards like the sections above them (the next one keeps its lime fill), captions in caps like the chapter labels */
+.v2 .next a { border-radius: 20px; }
+.v2 .next a.prev { background: color-mix(in srgb, var(--card) 72%, transparent); box-shadow: var(--shadow); }
+.v2 .next small { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; }
+.v2 .next a.prev small { color: var(--lime); }
+.v2 .callout { border-radius: 0 14px 14px 0; }
+.v2 .ph { border-radius: 16px; }
+.v2 .reveal { opacity: 0; filter: blur(6px); transform: translateY(14px);
+  transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2,.7,.2,1); }
+.v2 .reveal.in { opacity: 1; filter: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .v2 .reveal { opacity: 1; filter: none; transform: none; transition: none; } }
+@media (max-width: 760px) { .v2 article section { padding: 26px 22px; } .v2 .c-hero { background-position: 70% center; } }
+
+/* nav: Projects stays lit on the project pages, like on the home page's project stops */
+nav.top ul a.on { color: var(--on-lime); background: var(--lime); }
+
+/* back to the projects: a pill above the title (it used to sit at the bottom of the table of contents); it returns to this project's stop on the home page */
+.back-top { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 70%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-family: var(--mono); font-size: 12.5px; color: var(--muted); transition: color .2s, border-color .2s, transform .2s; }
+.back-top:hover { color: var(--lime); border-color: var(--lime); transform: translateX(-2px); }
+/* a photo header (project 1: the app in hand) instead of a room render: the photo sits at the right, and the fade is solid
+   further in so the photo's left edge never shows */
+.v2 .c-hero.photo::before { background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 46%, transparent 72%),
+                                        linear-gradient(270deg, var(--bg) 0, var(--bg) 10px, transparent 160px),   /* its right edge too, when it stops short of the page's */
+                                        linear-gradient(0deg, var(--bg) 0%, transparent 30%),
+                                        linear-gradient(180deg, var(--bg) 0%, var(--bg) 12%, transparent 34%); }   /* and its top, in the taller header */
+/* .spot (project 2): a vignette instead of flat fades: dark at the photo's outer edges, clear over the laptop in the middle.
+   --spot-x / --spot-y place the clear centre; the left fade still keeps the text side solid */
+.v2 .c-hero.photo.spot::before { background: radial-gradient(ellipse var(--spot-w, 42%) var(--spot-h, 62%) at var(--spot-x, 66%) var(--spot-y, 52%), transparent 0%, transparent 45%, color-mix(in srgb, var(--bg) 70%, transparent) 75%, var(--bg) 100%),
+                                             linear-gradient(90deg, var(--bg) 0%, var(--bg) 30%, transparent 48%),
+                                             linear-gradient(0deg, var(--bg) var(--spot-b0, 0%), transparent var(--spot-b1, 18%)),
+                                             linear-gradient(color-mix(in srgb, var(--bg) 15%, transparent) 0 0); }   /* a light dim over the whole photo */
+/* .soft (project 1): a lighter veil, more of the photo shows. The left fade turns solid just past the photo's left edge
+   (it is 64% wide, so it starts at 36%), and the top and bottom fades are shorter */
+.v2 .c-hero.photo.soft::before { background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 37%, transparent 58%),
+                                             linear-gradient(270deg, var(--bg) 0, var(--bg) 10px, transparent 120px),
+                                             linear-gradient(0deg, var(--bg) 0%, transparent 20%),
+                                             linear-gradient(180deg, var(--bg) 0%, var(--bg) 8%, transparent 24%); }
+/* facts bar: the labels (timeline, role, team, stack) were too small and faint to read; now a lime mono caption in caps */
+.v2 .facts div { padding: 18px 20px; }
+.v2 .facts small { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--lime); opacity: .9; margin-bottom: 8px; }
+.v2 .facts b { font-size: 15.5px; line-height: 1.45; }
+/* chapter labels above each section's title ("00 · TL;DR"): the same caption as the facts bar, caps instead of all lowercase */
+.v2 .ch { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--lime); }
+/* the arrows: drawn icons in solid discs: lime on the back card, dark on the lime next card */
+.v2 .next .arr { width: 48px; height: 48px; border: 0; }
+.v2 .next a.prev .arr { background: color-mix(in srgb, var(--lime) 16%, transparent); color: var(--lime); }
+.v2 .next a.fwd .arr { background: var(--on-lime); color: var(--lime); }
+.v2 .next a.prev:hover .arr { background: var(--lime); color: var(--on-lime); }
+/* back to all projects: a clear lime-outlined pill with a drawn arrow (it was a faint mono label) */
+.back-top { gap: 8px; padding: 10px 18px 10px 14px; margin-bottom: 22px; font-family: var(--sans); font-size: 14.5px; font-weight: 600;
+  color: var(--lime); border-color: color-mix(in srgb, var(--lime) 45%, transparent); }
+.back-top:hover { color: var(--on-lime); background: var(--lime); border-color: var(--lime); }
+.back-top svg { transition: transform .2s; }
+.back-top:hover svg { transform: translateX(-3px); }
+/* contact cards at the foot: an icon in a soft lime disc says what each one is, instead of a text label */
+footer.cover .results a { display: flex; align-items: center; gap: 14px; padding: 14px 18px 14px 14px; }
+footer.cover .results .ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--lime) 16%, transparent); color: var(--lime); transition: background .2s, color .2s; }   /* like the back card's arrow disc */
+footer.cover .results a:hover .ic { background: var(--lime); color: var(--on-lime); }
+footer.cover .results { max-width: none; grid-template-columns: repeat(auto-fit, minmax(200px, max-content)); }   /* each card as wide as its text */
+footer.cover .results b { white-space: nowrap; }
+
+/* project 1 "from 0 to 1": a vertical timeline, date | dot on a line | stage. Lime-filled dots mark the turning points */
+.v2 .journey { list-style: none; margin: 6px 0 0; padding: 0; }
+.v2 .journey li { position: relative; display: grid; grid-template-columns: 118px 1fr; gap: 0 40px; padding-bottom: 24px; }
+.v2 .journey li:last-child { padding-bottom: 0; }
+.v2 .journey li::before { content: ""; position: absolute; left: 137px; top: 14px; bottom: -6px; width: 2px; background: var(--line); }
+.v2 .journey li:last-child::before { display: none; }
+.v2 .journey li::after { content: ""; position: absolute; left: 131px; top: 4px; width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--lime); background: var(--card); }
+.v2 .journey li.key::after { background: var(--lime); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lime) 18%, transparent); }
+.v2 .journey time { font: 500 12.5px var(--mono); color: var(--muted); text-align: right; padding-top: 1px; white-space: nowrap; }
+.v2 .journey b { display: block; font-size: 16.5px; line-height: 1.35; }
+.v2 .journey p { margin: 4px 0 0; color: color-mix(in srgb, var(--text) 72%, var(--muted)); }
+@media (max-width: 640px) {
+  .v2 .journey li { grid-template-columns: 1fr; padding-left: 28px; }
+  .v2 .journey li::before { left: 5px; } .v2 .journey li::after { left: -1px; }
+  .v2 .journey time { text-align: left; margin-bottom: 2px; }
+}
+
+/* project 1 results: vertical before/after bars, one pair per metric. The bars grow when the section scrolls into view
+   (.reveal.in); before = a muted column, after = lime, with the gain in points under each label */
+.v2 .vbars { margin: 18px 0 4px; }
+.v2 .vbars .legend { display: flex; justify-content: flex-end; gap: 18px; font-size: 13px; color: var(--muted); margin-bottom: 30px; }
+.v2 .vbars .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.v2 .vbars .b { background: color-mix(in srgb, var(--text) 24%, transparent); }
+.v2 .vbars .a { background: var(--lime); }
+.v2 .vbars .plot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.v2 .vbars .cols { height: 230px; display: flex; align-items: flex-end; justify-content: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.v2 .vbars .col { position: relative; width: 44px; height: 0; border-radius: 8px 8px 0 0; transition: height 1.1s cubic-bezier(.2,.7,.2,1); }
+.v2 .vbars .col.a { transition-delay: .25s; }
+.v2 .reveal.in .vbars .col, .no-js .v2 .vbars .col { height: calc(var(--v) * 1%); }
+.v2 .vbars .col span { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; font: 600 13px var(--mono); white-space: nowrap; color: var(--muted); }
+.v2 .vbars .col.a span { color: var(--lime); }
+.v2 .vbars .grp p { margin: 12px 0 0; text-align: center; font-size: 14px; line-height: 1.35; text-wrap: balance; }
+.v2 .vbars .grp em { display: block; margin-top: 4px; font: 600 12.5px var(--mono); font-style: normal; color: var(--lime); }
+@media (max-width: 640px) {
+  .v2 .vbars .plot { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
+  .v2 .vbars .cols { height: 170px; } .v2 .vbars .col { width: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .v2 .vbars .col { transition: none; } }
+
+/* ---------- phone mockups (project 1): the shopping app's chat, rebuilt in HTML so it can be translated and scrolled.
+   Header and input follow the real app; conversations are recreated from real ones. ---------- */
+.v2 .mock-fig { margin: 28px 0 8px; }
+.v2 .mock { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 36px 20px 32px; border-radius: 16px;
+  border: 1px solid var(--line); background: radial-gradient(ellipse 60% 70% at 50% 55%, color-mix(in srgb, var(--lime) 7%, transparent), transparent 70%); }
+.v2 .mock.pair { flex-direction: row; justify-content: center; align-items: flex-start; gap: 40px; flex-wrap: wrap; }
+.v2 .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.v2 .p-tag { font: 600 11.5px var(--mono); letter-spacing: .4px; color: var(--muted); }
+.v2 .phone-wrap:last-child .p-tag { color: var(--lime); }
+.v2 .phone { width: 300px; height: 600px; display: flex; flex-direction: column; overflow: hidden; border-radius: 40px;
+  border: 9px solid #0c0d0b; outline: 1px solid rgba(255,255,255,.14); background: #f6f8fa; color: #222;
+  box-shadow: 0 30px 70px -20px rgba(0,0,0,.8); font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; }
+.v2 .p-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 8px; background: #fff; border-bottom: 1px solid #f0f1f3; color: #222; }
+.v2 .p-head b { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
+.v2 .p-head i { font-style: normal; font-size: 9.5px; font-weight: 500; color: #8a8f96; background: #f1f3f5; padding: 1px 5px; border-radius: 6px; }
+.v2 .p-body { flex: 1; overflow-y: auto; padding: 14px 12px 18px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: #c9cdd2 transparent; }
+.v2 .p-body[hidden] { display: none; }
+.v2 .p-input { flex: none; margin: 6px 9px 12px; padding: 9px 12px; border: 1px solid #b4b9c0; border-radius: 11px; background: #fbfbfc; box-shadow: 0 5px 12px -2px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.06); font-size: 12px; line-height: 1.4; color: #9aa0a7; }
+/* placeholders until the real conversations are in */
+.v2 .p-tbd { align-self: center; font: 500 10px var(--mono); color: #9aa0a7; border: 1px dashed #c9ccd1; border-radius: 6px; padding: 3px 8px; }
+.v2 .p-body i { display: block; height: 8px; border-radius: 4px; background: #e4e7eb; }
+.v2 .p-body .u { align-self: flex-end; width: 62%; padding: 12px 14px; border-radius: 16px 16px 4px 16px; background: #e3defc; }
+.v2 .p-body .u i { background: #c8bff5; margin-left: auto; }
+.v2 .p-body .a { display: flex; flex-direction: column; gap: 7px; padding: 4px 2px; }
+.v2 .p-body .card { display: flex; gap: 10px; padding: 10px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.v2 .p-body .card .img { flex: none; width: 64px; height: 64px; border-radius: 8px; background: #eef0f3; }
+.v2 .p-body .card > span:last-child { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 4px; }
+.v2 .p-body .card .price { width: 34%; background: #f6c7c7; }
+/* tabs over a mockup */
+.v2 .mock-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.v2 .mock-tabs button { font: 600 12px var(--mono); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.v2 .mock-tabs button:hover { color: var(--text); border-color: var(--muted); }
+.v2 .mock-tabs button[aria-selected="true"] { background: var(--lime); border-color: var(--lime); color: #111; }
+@media (max-width: 640px) { .v2 .phone { width: 270px; height: 540px; } .v2 .mock.pair { gap: 28px; } }
+/* text left, phone right, so a single phone doesn't float in empty space */
+.v2 .mock.split { flex-direction: row; justify-content: space-between; align-items: center; gap: 48px; padding: 36px 48px; }
+.v2 .mock-text { flex: 1; max-width: 380px; }
+.v2 .mt-h { display: block; font-size: 20px; letter-spacing: -.3px; line-height: 1.3; color: var(--text); margin-bottom: 18px; }
+.v2 .mt-steps { list-style: none; counter-reset: mt; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.v2 .mt-steps li { counter-increment: mt; position: relative; padding-left: 38px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.v2 .mt-steps li::before { content: "0" counter(mt); position: absolute; left: 0; top: 1px; font: 600 13px var(--mono); color: var(--lime); }
+.v2 .mt-steps li b { display: block; color: var(--text); font-weight: 600; }
+.v2 .mock-tabs.list { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+.v2 .mock-tabs.list button { display: block; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; font: inherit; }
+.v2 .mock-tabs.list button b { display: block; font: 600 13px var(--mono); color: var(--text); margin-bottom: 3px; }
+.v2 .mock-tabs.list button span { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.v2 .mock-tabs.list button[aria-selected="true"] { background: color-mix(in srgb, var(--lime) 10%, transparent); border-color: var(--lime); color: inherit; }
+.v2 .mock-tabs.list button[aria-selected="true"] b { color: var(--lime); }
+.v2 .mt-more { margin: 16px 2px 0; font-size: 13.5px; color: var(--faint); }
+@media (max-width: 860px) { .v2 .mock.split { flex-direction: column; padding: 28px 20px; } .v2 .mock-text { max-width: none; } }
+/* the text and the phone sit together in the middle, and the text is set larger so the left side doesn't read as empty */
+.v2 .mock.split { justify-content: center; gap: 64px; }
+.v2 .mock-text { flex: 0 1 400px; }
+.v2 .mt-h { font-size: 26px; margin-bottom: 26px; }
+.v2 .mt-steps { gap: 0; }
+.v2 .mt-steps li { font-size: 16px; padding: 18px 0 18px 44px; border-top: 1px solid var(--line); }
+.v2 .mt-steps li:last-child { border-bottom: 1px solid var(--line); }
+.v2 .mt-steps li::before { top: 20px; font-size: 14px; }
+.v2 .mt-steps li b { font-size: 17px; margin-bottom: 2px; }
+/* TL;DR: the summary and its stats on the left, the product on the right */
+.v2 .tldr-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: center; }
+.v2 .tldr-split h2 { margin-top: 0; }
+.v2 .tldr-phone { margin: 0; }
+.v2 .tldr-phone figcaption { max-width: 300px; margin-top: 14px; text-align: center; line-height: 1.5; }
+@media (max-width: 960px) { .v2 .tldr-split { grid-template-columns: 1fr; } .v2 .tldr-phone { justify-self: center; } }
+/* TL;DR: the original small stat cards, stacked beside the phone; what it measures first, then the number */
+.v2 .tldr-split { margin-top: 28px; align-items: center; }
+.v2 .tldr.stack { grid-template-columns: 1fr; margin: 0; }
+.v2 .tldr.stack b { margin-top: 6px; }
+.v2 .tldr-text > p { margin: 0 0 20px; }
+.v2 .tldr-split { margin-top: 20px; }
+.v2 .tldr-split { align-items: start; }
+.v2 .figcap { margin: 14px 0 0; font-family: var(--mono); font-size: 12px; color: var(--faint); }   /* the TL;DR figure's caption, full width under both columns */
+.v2 .figcap { text-align: right; }
+/* Context: three requirements side by side, given equal weight */
+.v2 .ctx3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 0; }
+.v2 .ctx3 > div { padding: 20px 20px 22px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.v2 .ctx3 small { font: 600 11px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--lime); }
+.v2 .ctx3 h3 { margin: 10px 0 8px; font-size: 18px; }
+.v2 .ctx3 p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.v2 .ctx-note { margin-top: 16px; font-size: 14.5px; color: var(--faint); }
+@media (max-width: 860px) { .v2 .ctx3 { grid-template-columns: 1fr; } }
+/* a small line drawing on each Context card, in the style of the home page's Work Philosophy figures */
+.v2 .ctx3 .fig { display: block; width: 100%; height: auto; margin: 2px 0 16px; color: var(--faint); }
+.v2 .ctx3 .fig .af { fill: var(--lime); stroke: none; }
+.v2 .ctx3 .fig .dash { stroke-dasharray: 3 3; }
+.v2 .ctx3 .fig text { font: 500 9px var(--mono); fill: var(--muted); stroke: none; }
+.v2 .ctx3 .fig text.in { font-size: 11px; fill: var(--text); }
+/* Context cards take the home page's Work Philosophy card form: figure on top, number leading the title */
+.v2 .ctx3 > div { display: flex; flex-direction: column; padding: 26px 24px 28px; background: color-mix(in srgb, #2a2d25 95%, transparent); border-color: rgba(255,255,255,.08);
+  box-shadow: 0 2px 6px rgba(0,0,0,.4), 0 24px 60px -14px rgba(0,0,0,.7); transition: transform .3s, border-color .3s; }
+.v2 .ctx3 > div:hover { transform: translateY(-4px); border-color: rgba(212,245,60,.9); }
+.v2 .ctx3 h3 { margin: 18px 0 10px; font-size: 19px; letter-spacing: -.3px; line-height: 1.3; }
+.v2 .ctx3 h3 .n { font: 600 18px var(--mono); color: var(--lime); margin-right: 10px; }
+.v2 .ctx3 p { font-size: 15px; }
+[data-theme="light"] .v2 .ctx3 > div { background: var(--card); border-color: #dcdcd6; box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 24px 50px -14px rgba(0,0,0,.16); }
+.v2 .ctx3 h3 { font-size: 17px; }   /* small enough that all three titles stay on one line */
+.v2 .ctx3 h3 .n { font-size: 16px; margin-right: 8px; }
+/* My role: one card for what I owned, then a row of the people I worked with */
+.v2 .role-me { margin-top: 22px; padding: 26px 28px 24px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--lime) 45%, var(--line));
+  background: radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--lime) 7%, transparent), transparent 60%), color-mix(in srgb, var(--bg) 55%, transparent); }
+.v2 .rm-head { display: flex; align-items: baseline; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.v2 .rm-head small, .v2 .role-team small, .v2 .role-team-h { font: 600 11px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--lime); }
+.v2 .rm-head b { font-size: 18px; letter-spacing: -.2px; }
+.v2 .rm-list { list-style: none; counter-reset: rm; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+.v2 .rm-list li { counter-increment: rm; position: relative; padding: 16px 0 16px 34px; border-bottom: 1px solid var(--line); }
+.v2 .rm-list li:nth-last-child(-n+2) { border-bottom: 0; }
+.v2 .rm-list li::before { content: "0" counter(rm); position: absolute; left: 0; top: 18px; font: 600 12px var(--mono); color: var(--lime); }
+.v2 .rm-list b { display: block; font-size: 15.5px; color: var(--text); margin-bottom: 3px; }
+.v2 .rm-list span { display: block; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.v2 .rm-note { margin: 6px 0 0; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); font-size: 14px; line-height: 1.55; color: var(--muted); }
+.v2 .rm-note strong { color: var(--text); }
+.v2 .role-team-h { margin: 26px 0 12px; color: var(--faint); }
+.v2 .role-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.v2 .role-team > div { padding: 16px 18px 18px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.v2 .role-team small { color: var(--muted); }
+.v2 .role-team p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.v2 .role-team .tbd { font: 500 11px var(--mono); font-style: normal; color: var(--faint); border: 1px dashed var(--line); border-radius: 6px; padding: 1px 6px; }
+@media (max-width: 760px) { .v2 .rm-list { grid-template-columns: 1fr; } .v2 .rm-list li:nth-last-child(2) { border-bottom: 1px solid var(--line); } .v2 .rm-head { flex-direction: column; gap: 6px; } }
+.v2 .role-team { grid-template-columns: 1fr 1fr; }   /* four partners: a 2 × 2 grid, not 3 + 1 */
+@media (max-width: 640px) { .v2 .role-team { grid-template-columns: 1fr; } }
+/* the Me card: one plain title; each item's number leads its title */
+.v2 .rm-head { display: block; margin: 0; font-size: 19px; letter-spacing: -.3px; line-height: 1.3; }
+.v2 .rm-list li { padding-left: 0; }
+.v2 .rm-list li::before { content: none; }
+.v2 .rm-list b::before { content: "0" counter(rm); margin-right: 10px; font: 600 13px var(--mono); color: var(--lime); }
+.v2 .rm-list span { padding-left: 25px; }
+/* My role: when each part happened, so the list also reads as the project's 0-to-1 timeline */
+.v2 .rm-list b time { margin-left: 10px; padding: 2px 7px; border-radius: 6px; font: 500 11px var(--mono); color: var(--muted); background: color-mix(in srgb, var(--text) 6%, transparent); vertical-align: 2px; white-space: nowrap; }
+/* architecture diagram (fig 2): drawn in SVG so it follows the theme */
+.v2 .arch-fig { margin: 24px 0 8px; padding: 22px 18px 6px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.v2 .arch-fig figcaption { margin: 10px 0 8px; }
+.v2 .arch { display: block; width: 100%; height: auto; color: var(--faint); overflow: visible; }
+.v2 .arch .e path { fill: none; stroke: currentColor; stroke-width: 1.4; marker-end: url(#ah); }
+.v2 .arch .e .dsh { stroke-dasharray: 4 4; }
+.v2 .arch .e .no { stroke-dasharray: 4 4; }
+.v2 .arch .e .data { stroke: var(--lime); stroke-dasharray: 4 4; color: var(--lime); }
+.v2 .arch .e .sse { stroke-dasharray: 2 5; }
+.v2 .arch .n rect { fill: color-mix(in srgb, var(--text) 5%, var(--bg)); stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 1.2; }
+.v2 .arch .n.key rect { stroke: var(--lime); fill: color-mix(in srgb, var(--lime) 8%, var(--bg)); }
+.v2 .arch .n.card rect { stroke: var(--lime); stroke-width: 1.6; }
+.v2 .arch .n.dash rect, .v2 .arch .n.mute rect { stroke-dasharray: 4 4; }
+.v2 .arch .n.mute text { fill: var(--muted); }
+.v2 .arch .n.tool rect { rx: 15; }
+.v2 .arch text { text-anchor: middle; font-family: var(--mono); }
+.v2 .arch .t { font: 600 13.5px var(--sans, inherit); fill: var(--text); letter-spacing: -.1px; }
+.v2 .arch .tool .t { font: 500 12px var(--mono); fill: var(--muted); }
+.v2 .arch .s { font-size: 10.5px; fill: var(--muted); }
+.v2 .arch .lab { font-size: 11px; fill: var(--muted); }
+.v2 .arch .lab.lime { fill: var(--lime); }
+.v2 .arch .grp { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; fill: var(--muted); }
+.v2 .arch .bd circle { fill: var(--lime); }
+.v2 .arch .bd text { font: 700 11px var(--mono); fill: #111; }
+.v2 .arch .lab.r { text-anchor: end; }
+.v2 .arch .n.stack rect { fill: color-mix(in srgb, var(--text) 3%, var(--bg)); stroke: color-mix(in srgb, var(--text) 14%, transparent); stroke-width: 1; }
+.v2 .arch .n.agent rect { fill: color-mix(in srgb, var(--text) 7%, var(--bg)); stroke: color-mix(in srgb, var(--text) 32%, transparent); stroke-width: 1.4; }
+.v2 .arch .t.big { font-size: 17px; }
+/* Key decisions: each one numbered, then why and result on labelled lines */
+.v2 .dec-h { margin-top: 34px; }
+.v2 .dec-h .n { font: 600 16px var(--mono); color: var(--lime); margin-right: 10px; }
+.v2 .dec { display: grid; grid-template-columns: 64px 1fr; gap: 12px; margin: 10px 0 0; }
+.v2 .dec small { padding-top: 4px; font: 600 11px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--faint); }
+.v2 .dec p { margin: 0; }
+.v2 .dec + table, .v2 table + .dec { margin-top: 14px; }
+/* short bullets inside comparison-table cells */
+.v2 .cmp .tb { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.v2 .cmp .tb li { position: relative; padding-left: 14px; }
+.v2 .cmp .tb li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+.v2 .cmp .tb li { margin: 0; line-height: 1.5; }   /* tight list: no inherited list spacing */
+/* comparison-table headers read as column titles: a small phase label over a clear name */
+.v2 table.cmp th { padding-bottom: 14px; font: 700 17px/1.3 inherit; font-family: inherit; letter-spacing: -.2px; color: var(--text); border-bottom: 2px solid color-mix(in srgb, var(--text) 18%, transparent); }
+.v2 table.cmp th small { display: block; margin-bottom: 4px; font: 600 11px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); }
+.v2 table.cmp th:last-child { color: var(--lime); border-bottom-color: var(--lime); }
+.v2 table.cmp th:last-child small { color: color-mix(in srgb, var(--lime) 70%, var(--faint)); }
+.v2 table.cmp th { font-size: 18px; font-weight: 700; line-height: 1.3; }
+.v2 .dec-h small { display: block; margin-bottom: 6px; font: 600 11.5px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--lime); }
+/* Evaluation & launch: two cards side by side */
+.v2 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.v2 .two-col > div { padding: 20px 22px 18px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.v2 .two-col small { font: 600 11px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--lime); }
+.v2 .two-col ul { margin: 12px 0 0; padding-left: 18px; }
+.v2 .two-col li { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.v2 .two-col li strong { color: var(--text); }
+@media (max-width: 760px) { .v2 .two-col { grid-template-columns: 1fr; } }
+.v2 .tldr b { margin-top: 6px; }   /* TL;DR stats: what it measures, then the number */
+.v2 .tldr > div { display: flex; flex-direction: column; } .v2 .tldr > div b { margin-top: auto; padding-top: 6px; }   /* numbers line up at the bottom even when a label wraps */
+/* capability picker: short numbered rows with a chevron, so they read as buttons */
+.v2 .mt-hint { display: flex; align-items: center; gap: 8px; margin: -12px 0 18px; font-size: 14px; color: var(--muted); }
+.v2 .mt-hint svg { color: var(--lime); }
+.v2 .mock-tabs.list { gap: 8px; }
+.v2 .mock-tabs.list button { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 3%, transparent); transition: transform .2s, border-color .2s, background .2s; }
+.v2 .mock-tabs.list button i { font: 600 12px var(--mono); font-style: normal; color: var(--faint); }
+.v2 .mock-tabs.list button b { flex: 1; margin: 0; font: 600 15.5px/1.3 inherit; font-family: inherit; font-size: 15.5px; color: var(--text); }
+.v2 .mock-tabs.list button svg { color: var(--faint); transition: transform .2s, color .2s; }
+.v2 .mock-tabs.list button:hover { transform: translateX(4px); border-color: color-mix(in srgb, var(--lime) 50%, var(--line)); }
+.v2 .mock-tabs.list button:hover svg { transform: translateX(2px); color: var(--lime); }
+.v2 .mock-tabs.list button[aria-selected="true"] { background: var(--lime); border-color: var(--lime); }
+.v2 .mock-tabs.list button[aria-selected="true"] i, .v2 .mock-tabs.list button[aria-selected="true"] b, .v2 .mock-tabs.list button[aria-selected="true"] svg { color: #111; }
+.v2 .ph-cap { font: 12px var(--mono); color: var(--faint); text-align: center; }   /* caption sits under the phone */
+.v2 .mt-h { white-space: nowrap; font-size: 24px; } .v2 .mock-text { flex: 0 1 420px; }   /* one-line title beside the phone */
+/* the selected capability opens to show a one-line description; the others stay compact */
+.v2 .mock-tabs.list button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; }
+.v2 .mock-tabs.list button .desc { grid-column: 2 / 4; max-height: 0; overflow: hidden; opacity: 0; font-size: 14px; line-height: 1.45; color: #1d2410;
+  transition: max-height .35s ease, opacity .25s ease, margin .35s ease; }
+.v2 .mock-tabs.list button[aria-selected="true"] .desc { max-height: 80px; opacity: 1; margin-top: 6px; }
+.v2 .mock-tabs.list button[aria-selected="true"] svg { transform: rotate(90deg); }
+.v2 .mock-tabs.list button[aria-selected="true"]:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) { .v2 .mock-tabs.list button .desc { transition: none; } }
+.v2 .mock-tabs.list button svg { grid-column: 3; grid-row: 1; } .v2 .mock-tabs.list button .desc { grid-row: 2; grid-column: 2 / 3; }
+.v2 .mock-tabs.list button { row-gap: 0; }
+.v2 .mock.split .mock-text { align-self: flex-start; margin-top: 64px; }   /* pinned near the top, so opening a row does not re-center the column */
+/* selected capability: a soft tint with a lime edge instead of a solid lime fill */
+.v2 .mock-tabs.list button[aria-selected="true"] { background: color-mix(in srgb, var(--lime) 9%, transparent); border-color: color-mix(in srgb, var(--lime) 70%, transparent); box-shadow: inset 3px 0 0 var(--lime); }
+.v2 .mock-tabs.list button[aria-selected="true"] i, .v2 .mock-tabs.list button[aria-selected="true"] svg { color: var(--lime); }
+.v2 .mock-tabs.list button[aria-selected="true"] b { color: var(--text); }
+.v2 .mock-tabs.list button .desc { color: var(--muted); }
+.v2 .mock-tabs.list button[aria-selected="true"] { box-shadow: none; }   /* no thick left bar */
+.v2 .ctx3 .fig .hl { stroke: var(--lime); }
+/* My role items: a small icon leads each title instead of a number */
+.v2 .rm-list b::before { content: none; }
+.v2 .rm-list b { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.v2 .rm-list b .ic { flex: none; color: var(--lime); }
+.v2 .rm-list span { padding-left: 28px; }
+.v2 .rm-list b time { margin-left: 0; }
+.v2 .rm-list b .ic { width: 22px; height: 22px; } .v2 .rm-list b { gap: 12px; } .v2 .rm-list span { padding-left: 34px; }
+.v2 .arch .ag-ic path { fill: color-mix(in srgb, var(--lime) 18%, transparent); stroke: var(--lime); stroke-width: 1.5; stroke-linejoin: round; }
+/* diagram nodes: icon on the left, text left-aligned beside it */
+.v2 .arch text.l { text-anchor: start; }
+.v2 .arch .ic path, .v2 .arch .ic rect, .v2 .arch .ic circle { fill: none; stroke: var(--lime); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.v2 .arch .n.mute .ic path, .v2 .arch .n.mute .ic circle { stroke: var(--muted); }
+.v2 .arch .n .ic.spark path { fill: color-mix(in srgb, var(--lime) 18%, transparent); }
+.v2 .arch .n.agent rect { stroke: var(--lime); fill: color-mix(in srgb, var(--lime) 8%, var(--bg)); stroke-width: 1.6; }
+/* decisions 02-05: an illustration on the left, the decision on the right */
+.v2 .dec-card { display: grid; grid-template-columns: 168px 1fr; gap: 28px; align-items: center; margin-top: 18px; padding: 22px 24px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.v2 .dec-card .fig { width: 100%; height: auto; color: var(--faint); }
+.v2 .dec-card .fig .af { fill: var(--lime); stroke: none; }
+.v2 .dec-card .fig .hl { stroke: var(--lime); }
+.v2 .dec-card .fig rect.hl { fill: color-mix(in srgb, var(--lime) 14%, transparent); }
+.v2 .dec-card .fig .mute { stroke: color-mix(in srgb, var(--faint) 70%, transparent); }
+.v2 .dec-card .fig .dash { stroke-dasharray: 3 3; }
+.v2 .dec-card .dec-h { margin-top: 0; }
+@media (max-width: 760px) { .v2 .dec-card { grid-template-columns: 1fr; } .v2 .dec-card .fig { max-width: 200px; } }
+.v2 .dec-h .dic { color: var(--lime); margin-right: 10px; vertical-align: -4px; }   /* a small icon leads each decision title */
+.v2 .mock.pair .pair-cap { flex-basis: 100%; margin-top: -6px; }   /* caption centered under both phones */
+.v2 .arch-fig figcaption { text-align: center; }
+
+.v2 .tldr.four { grid-template-columns: repeat(4, 1fr); }   /* P2: one card per model */
+@media (max-width: 960px) { .v2 .tldr.four { grid-template-columns: 1fr 1fr; } }
+
+/* P2: model write-ups use 4 labels, "decision" needs a wider label column */
+#recall .dec { grid-template-columns: 84px 1fr; }
+/* P2: 4-step timeline in Context */
+.v2 .tl4 { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 26px 0 0; padding: 0; counter-reset: none; }
+.v2 .tl4 li { position: relative; padding: 18px 0 0; border-top: 2px solid var(--line); }
+.v2 .tl4 li::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); }
+.v2 .tl4 small { display: block; font: 600 11.5px var(--mono); letter-spacing: 1px; color: var(--lime); }
+.v2 .tl4 b { display: block; margin-top: 6px; font-size: 16px; }
+.v2 .tl4 span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+@media (max-width: 760px) { .v2 .tl4 { grid-template-columns: 1fr 1fr; row-gap: 22px; } }
+/* P2: four context cards as a 2 x 2 grid; dashed figure strokes */
+.v2 .ctx3.four { grid-template-columns: 1fr 1fr; }
+@media (max-width: 860px) { .v2 .ctx3.four { grid-template-columns: 1fr; } }
+.v2 .ctx3 .fig .hl { stroke: var(--lime); }
+.v2 .ctx3 .fig rect.dash, .v2 .ctx3 .fig .hl.dash { stroke-dasharray: 3 3; }
+.v2 #precision .ctx3 h3 { margin-top: 0; }
+.v2 #recall .tldr { margin-top: 16px; }
+/* .dec rows: label and text share a first baseline */
+.v2 .dec { align-items: baseline; }
+.v2 .dec small { padding-top: 0; line-height: 1; }
+/* results: key numbers in lime */
+.v2 .k { color: var(--lime); font-weight: 700; }
+/* TOC entries stay on one line */
+.toc li a { white-space: nowrap; }
+/* context cards, icon-left variant: one lime icon, text in the right column */
+.v2 .ctx3.side > div { flex-direction: row; align-items: flex-start; gap: 18px; }
+.v2 .ctx3.side .sic { flex: none; width: 40px; height: 40px; color: var(--lime); }
+.v2 .ctx3.side h3 { margin-top: 6px; }
+.v2 .ctx3.side > div { padding: 18px 20px 20px; gap: 14px; }
+.v2 .ctx3.side .sic { width: 30px; height: 30px; }
+.v2 .ctx3.side h3 { margin: 3px 0 6px; font-size: 16px; }
+.v2 .ctx3.side p { font-size: 14px; }
+.v2 .ctx3.side > div { align-items: center; gap: 18px; }
+.v2 .ctx3.side .sic { width: 40px; height: 40px; }
+/* three partners side by side */
+.v2 .role-team.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 860px) { .v2 .role-team.three { grid-template-columns: 1fr; } }
