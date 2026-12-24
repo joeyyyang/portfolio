@@ -211,14 +211,22 @@ nav.top ul a.on { color: var(--on-lime); background: var(--lime); }
   #words .msg .count { margin-top: 3px; }
 }
 @media (max-height: 820px) and (min-width: 901px) {   /* and the project cards' image gets shorter, clear of the scroll hint */
-  .panel .case .ph { aspect-ratio: auto; height: clamp(84px, calc(100vh - 560px), 200px); }
+  .panel .case .ph { aspect-ratio: 7 / 2; }
   .panel .case .more { margin-top: 12px; }
 }
 @media (max-height: 900px) and (min-width: 901px) {   /* laptops: section titles match the contact heading's size */
   .panel .title, .workhead .title, .head .count b { font-size: clamp(40px, 5vw, 68px); }
 }
-@media (max-height: 640px) and (min-width: 901px) {   /* very short screens: drop the cover, keep the text */
-  .panel .case .ph { display: none; }
+/* desktop: the case card never runs into the scroll hint. The panel's box ends above the hint, the card may not grow past it,
+   and if space runs short the cover image gives up height first (the text keeps its size) */
+@media (min-width: 901px) {
+  .panel.case-p > .inner { align-self: stretch; display: flex; flex-direction: column; padding-bottom: 88px; }
+  .panel.case-p .case { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+  .panel.case-p .case .ph { flex: 0 1 auto; min-height: 0; width: 100%; }
+  .panel.case-p .case .info { flex: none; }
+}
+@media (max-height: 720px) and (min-width: 901px) {   /* too short for a useful cover strip: text only */
+  .panel.case-p .case .ph { display: none; }
 }
 
 /* ---------- contact: centred on Joey's laptop screen ---------- */
