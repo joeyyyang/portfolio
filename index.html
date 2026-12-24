@@ -214,6 +214,9 @@ nav.top ul a.on { color: var(--on-lime); background: var(--lime); }
   .panel .case .ph { aspect-ratio: auto; height: clamp(84px, calc(100vh - 560px), 200px); }
   .panel .case .more { margin-top: 12px; }
 }
+@media (max-height: 900px) and (min-width: 901px) {   /* laptops: section titles match the contact heading's size */
+  .panel .title, .workhead .title, .head .count b { font-size: clamp(40px, 5vw, 68px); }
+}
 @media (max-height: 640px) and (min-width: 901px) {   /* very short screens: drop the cover, keep the text */
   .panel .case .ph { display: none; }
 }
