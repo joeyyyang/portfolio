@@ -1,0 +1,62 @@
+/* theme-lime.css: shared by the home page and the project pages */
+/* Lime palette for the main layout (index-lime.html). Loaded after style.css and home.css; only recolours.
+   Light: warm off-white with near-black ink; lime is used for fills (buttons, highlights), a dark olive for accent text,
+   because lime text is unreadable on a light background. Dark: near-black with lime as the accent. */
+:root { --sans: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif; --lime: #d4f53c; --lime-hover: #e2ff5c; --on-lime: #1b1b1b; }
+[data-theme="light"] {
+  --bg: #f2f2ef; --soft: #e9e9e4; --card: #ffffff;
+  --text: #1b1b1b; --muted: #62625d; --faint: #9a9a94; --line: #e1e1dc;
+  --blue: #5c7400; --blue-2: #9bbd12; --blue-soft: #eef7c8; --blue-ink: #3f5000;
+  --violet: #7a9a00; --pink: #9bbd12;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 14px 34px rgba(0,0,0,.07);
+  --p-dot: 40, 40, 38; --p-idle: 150, 150, 144; --p-hot: 110, 140, 0; --p-glow: 212, 245, 60;
+}
+[data-theme="dark"] {
+  --bg: #0e0f0c; --soft: #171914; --card: #1a1c17;
+  --text: #ecede6; --muted: #9b9e93; --faint: #63675c; --line: #272a22;
+  --blue: #d4f53c; --blue-2: #b8e021; --blue-soft: rgba(212,245,60,.12); --blue-ink: #e6ff8a;
+  --violet: #c3ea2a; --pink: #e6ff8a;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px rgba(0,0,0,.4);
+  --p-dot: 200, 204, 190; --p-idle: 82, 86, 76; --p-hot: 212, 245, 60; --p-glow: 212, 245, 60;
+}
+
+/* headline: lime marker in light mode, lime text in dark mode */
+[data-theme="light"] .hero h1 em { color: var(--text); background: linear-gradient(transparent 60%, var(--lime) 60%, var(--lime) 92%, transparent 92%); padding: 0 .06em; }
+[data-theme="dark"] .hero h1 em { color: var(--lime); }
+
+/* Resume: solid lime with dark text, the label then the download icon; the gentle lift on hover, no light sweep */
+.links .btn { background: var(--lime); color: var(--on-lime); animation: none; padding: 0 18px 0 22px;
+  box-shadow: 0 6px 18px -8px rgba(120,150,0,.8); }
+.links .btn:hover { background: var(--lime-hover); box-shadow: 0 12px 26px -10px rgba(120,150,0,.9); }
+.links .btn::before { display: none; }
+
+/* things that sat white-on-accent now need dark text on lime */
+[data-theme="dark"] .case:hover .more { color: var(--on-lime); }
+.msg .av { background: var(--lime); color: var(--on-lime); }
+.logo { letter-spacing: -.3px; }
+
+/* nav: always the bordered, blurred pill (not only after scrolling), with a lime JY badge */
+nav.top .wrap { background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); border-color: var(--line); box-shadow: var(--shadow); }
+.logo { display: inline-flex; align-items: center; gap: 10px; }
+
+/* light mode: the lime marker under "value" sweeps in from the left once its letters have flipped up */
+[data-theme="light"] .hero h1 em { background-repeat: no-repeat; background-position: left; background-size: 0% 100%;
+  transition: background-size .7s .35s cubic-bezier(.2,.7,.2,1); }
+[data-theme="light"] .hero.panel.on h1 em { background-size: 100% 100%; }
+
+/* light mode card hover: a soft lime tint from the bottom-right, a lime edge, ink titles that warm to olive,
+   and a lime Read button with dark text. (The dark-mode hover keeps the shared look.) */
+[data-theme="light"] .case::before, [data-theme="light"] .principles li::before {
+  background: radial-gradient(90% 120% at 100% 100%, rgba(212,245,60,.38), transparent 60%),
+              radial-gradient(60% 80% at 0% 0%, rgba(212,245,60,.12), transparent 60%); }
+[data-theme="light"] .case:hover, [data-theme="light"] .principles li:hover { border-color: #b8d630; box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 24px 50px rgba(0,0,0,.09); }
+[data-theme="light"] .case h3 a, [data-theme="light"] .principles h4 { background-image: linear-gradient(90deg, #1b1b1b, #4d6200); }
+[data-theme="light"] .case:hover .ph { border-color: #b8d630; }
+[data-theme="light"] .more { border-color: #1b1b1b; color: #1b1b1b; }
+[data-theme="light"] .case:hover .more { background: var(--lime); border-color: var(--lime); color: var(--on-lime); }
+
+@media (prefers-reduced-motion: reduce) { [data-theme="light"] .hero h1 em { background-size: 100% 100%; transition: none; } }
+
+/* nav links: pill-shaped like the nav itself */
+nav.top ul a { border-radius: 999px; padding: 8px 16px; transition: color .3s, background .3s; }
+nav.top ul a:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
