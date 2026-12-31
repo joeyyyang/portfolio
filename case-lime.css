@@ -401,7 +401,7 @@ footer.cover .results b { white-space: nowrap; }
 @media (max-width: 960px) { .v2 .tldr.four { grid-template-columns: 1fr 1fr; } }
 
 /* P2: model write-ups use 4 labels, "decision" needs a wider label column */
-#recall .dec { grid-template-columns: 84px 1fr; }
+#recall .dec { grid-template-columns: 108px 1fr; }   /* wide enough for "key decision" on one line */
 /* P2: 4-step timeline in Context */
 .v2 .tl4 { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 26px 0 0; padding: 0; counter-reset: none; }
 .v2 .tl4 li { position: relative; padding: 18px 0 0; border-top: 2px solid var(--line); }
@@ -481,3 +481,18 @@ footer.cover .results b { white-space: nowrap; }
 .v2 .ctx3.eval6 > div:hover { transform: none; }
 @media (max-width: 1100px) and (min-width: 861px) { .v2 .ctx3.eval6 { grid-template-columns: 1fr 1fr; } }
 .v2 #results h3 .sub-h { margin-left: 8px; font: 500 12px var(--mono); letter-spacing: .2px; color: var(--muted); }   /* how a result was measured */
+
+/* results table (project 2): three columns, plain header, muted "measured by" */
+.v2 table.cmp.res th, .v2 table.cmp.res th:last-child { padding-bottom: 10px; font: 600 11px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); border-bottom: 2px solid color-mix(in srgb, var(--text) 18%, transparent); }
+.v2 table.cmp.res td { line-height: 1.5; }
+.v2 table.cmp.res td:first-child { color: var(--text); font-weight: 700; white-space: nowrap; }
+.v2 table.cmp.res td:last-child { color: var(--muted); font: 500 12px/1.9 var(--mono); white-space: nowrap; }
+@media (max-width: 640px) {
+  .v2 table.cmp.res th, .v2 table.cmp.res td { padding: 10px 8px; }
+  .v2 table.cmp.res td:first-child, .v2 table.cmp.res td:last-child { white-space: normal; }
+}
+
+/* bullet list inside a .dec row (project 2, query NER uses) */
+.v2 .dec-ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.v2 .dec-ul li { position: relative; margin: 0; padding-left: 14px; line-height: 1.55; }
+.v2 .dec-ul li::before { content: ""; position: absolute; left: 0; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
