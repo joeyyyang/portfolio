@@ -486,7 +486,7 @@ footer.cover .results b { white-space: nowrap; }
 .v2 table.cmp.res th, .v2 table.cmp.res th:last-child { padding-bottom: 10px; font: 600 11px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); border-bottom: 2px solid color-mix(in srgb, var(--text) 18%, transparent); }
 .v2 table.cmp.res td { line-height: 1.5; }
 .v2 table.cmp.res td:first-child { color: var(--text); font-weight: 700; white-space: nowrap; }
-.v2 table.cmp.res td:last-child { color: var(--muted); font: 500 12px/1.9 var(--mono); white-space: nowrap; }
+.v2 table.cmp.res td:last-child { color: var(--muted); font: 500 12px/1.6 var(--mono); width: 26%; padding-top: 15px; }
 @media (max-width: 640px) {
   .v2 table.cmp.res th, .v2 table.cmp.res td { padding: 10px 8px; }
   .v2 table.cmp.res td:first-child, .v2 table.cmp.res td:last-child { white-space: normal; }
@@ -496,3 +496,7 @@ footer.cover .results b { white-space: nowrap; }
 .v2 .dec-ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .v2 .dec-ul li { position: relative; margin: 0; padding-left: 14px; line-height: 1.55; }
 .v2 .dec-ul li::before { content: ""; position: absolute; left: 0; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+/* results table: body text in the same soft gray as article lists (project 1), so lime numbers stand out */
+.v2 table.cmp.res td:nth-child(2) { color: color-mix(in srgb, var(--text) 82%, var(--muted)); font-size: 16px; }
+.v2 table.cmp.res td:nth-child(2) a { color: inherit; }
+.v2 table.cmp.res td:last-child { color: var(--faint); }
