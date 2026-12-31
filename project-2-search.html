@@ -134,7 +134,7 @@
     <section id="precision" class="reveal">
       <div class="ch">04 · chapter 2 · llm grading · 2025</div>
       <h2>LLM grading, offline and cost-bounded</h2>
-      <p>Some queries kept underperforming. I built a <strong>weekly batch job on EMR</strong> that adds no latency to search and keeps LLM cost bounded.</p>
+      <p>Some queries kept underperforming. I built a <strong>weekly batch job on <a href="project-3-migration.html#decisions">EMR</a></strong> that adds no latency to search and keeps LLM cost bounded.</p>
       <table class="cmp">
         <tr><th>option</th><th>trade-off</th></tr>
         <tr><td>Hand-curated block lists</td><td>Doesn't scale beyond a handful of queries</td></tr>
@@ -176,7 +176,7 @@
 
     <section id="results" class="reveal">
       <div class="ch">06 · results</div>
-      <h2>What shipped</h2>
+      <h2>Lifts measured online, with each claim's evidence</h2>
       <table class="cmp res">
         <tr><th>shipped</th><th>result</th><th>measured by</th></tr>
         <tr><td>Semantic retrieval</td><td><b class="k">+2.5 pt CTR</b>, lower no-result rate</td><td>Online A/B test</td></tr>
