@@ -437,3 +437,47 @@ footer.cover .results b { white-space: nowrap; }
 /* three partners side by side */
 .v2 .role-team.three { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 860px) { .v2 .role-team.three { grid-template-columns: 1fr; } }
+
+/* Project 01 fig 1: a real conversation from the launched assistant, redrawn (scaled from the live mobile UI) */
+.v2 .p-body.real { gap: 9px; font-size: 11.5px; line-height: 1.55; color: #232a31; }
+.v2 .p-body.real:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+.v2 .p-body.real .u.t { width: auto; max-width: 82%; padding: 8px 11px; font-size: 12px; }
+.v2 .p-body.real .ab { padding: 9px 10px; border-radius: 12px; background: #fff; border: 1px solid #f0f3f5; }
+.v2 .p-body.real p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }   /* not the article body text (16.5px, light ink for the dark page) */
+.v2 .p-body.real .q { font-weight: 600; font-size: 12px; }
+.v2 .p-body.real .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.v2 .p-body.real .chips span { padding: 4px 9px; border-radius: 999px; background: #f5f8fa; border: 1px solid #e0e4e9; font-size: 10.5px; font-weight: 500; }
+.v2 .p-body.real .grp { display: flex; flex-direction: column; gap: 6px; }
+.v2 .p-body.real .grp h5 { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #232a31; }
+.v2 .p-body.real .sub { font-size: 11px; color: #5b636b; margin-top: -4px !important; }
+.v2 .p-body.real .pc { display: flex; gap: 9px; padding: 8px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.v2 .p-body.real .pc img { flex: none; width: 50px; height: 50px; border-radius: 7px; background: #eef0f3; object-fit: cover; }
+.v2 .p-body.real .pc[hidden] { display: none; }
+.v2 .p-body.real .nm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.4; }
+.v2 .p-body.real .pr s { margin-left: 5px; font-size: 10px; font-weight: 400; color: #9aa0a7; }
+.v2 .p-body.real .xmore { align-self: center; margin-top: 2px; padding: 5px 12px 5px 14px; border: 1px solid #e0e4e9; border-radius: 999px; background: #fff; color: #232a31; font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1.3; cursor: pointer; }
+.v2 .p-body.real .xmore:hover { background: #f5f8fa; }
+.v2 .p-body.real .xmore:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.v2 .p-body.real .pc-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.v2 .p-body.real .nm { font-size: 11px; color: #232a31; }
+.v2 .p-body.real .pr { font-size: 13px; font-weight: 600; color: #eb0f29; }
+.v2 .p-body.real .tags { display: flex; gap: 4px; }
+.v2 .p-body.real .tag { font-size: 9px; padding: 0 3px; border-radius: 3px; background: #f1eeff; border: 1px solid rgba(119,89,255,.2); color: #7759ff; }
+
+/* capabilities that come with the growth version: shown, but not selectable yet */
+.v2 .mock-tabs.list button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
+.v2 .mock-tabs.list button[aria-disabled="true"]:hover { transform: none; border-color: var(--line); }
+/* fig 1 fixes: summaries are plain text on the page (only questions sit in a card), the cart button, the expand chevron */
+.v2 .p-body.real .sum-t { padding: 0 2px; }
+.v2 .p-body.real .pc { position: relative; }
+.v2 .p-body.real .pc-t { padding-right: 34px; }
+.v2 .p-body.real .cart { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 32px; height: 24px; border: 1px solid #c9ccd1; border-radius: 999px; background: #fff; color: #232a31; }
+.v2 .p-body.real .xmore { display: inline-flex; align-items: center; gap: 6px; }
+.v2 .p-body.real .xmore::after { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.v2 .p-body.real .xmore[aria-expanded="true"]::after { transform: translateY(1px) rotate(-135deg); }
+.v2 .mock-tabs.list button[hidden] { display: none; }
+/* Project 01 evaluation: six checks as icon cards, 3 × 2 */
+.v2 .ctx3.eval6 { margin: 14px 0 22px; }
+.v2 .ctx3.eval6 > div:hover { transform: none; }
+@media (max-width: 1100px) and (min-width: 861px) { .v2 .ctx3.eval6 { grid-template-columns: 1fr 1fr; } }
+.v2 #results h3 .sub-h { margin-left: 8px; font: 500 12px var(--mono); letter-spacing: .2px; color: var(--muted); }   /* how a result was measured */
