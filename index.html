@@ -396,10 +396,10 @@ footer.contact h2 { font-size: clamp(40px, 5vw, 68px); }
       </div>
     </article>
 </div>
-  <a class="next rv" style="--d:6" href="#search" data-go="2" aria-label="Scroll to Projects · Search Relevance" title="Projects · Search Relevance">Scroll <i class="mouse" aria-hidden="true"></i></a>
+  <a class="next rv" style="--d:6" href="#search" data-go="2" aria-label="Scroll to Projects · Search &amp; Ranking" title="Projects · Search &amp; Ranking">Scroll <i class="mouse" aria-hidden="true"></i></a>
 </section>
 
-<!-- ② Projects 2/3: Search Relevance (semantic retrieval, then LLM grading) -->
+<!-- ② Projects 2/3: Search &amp; Ranking (semantic retrieval, then LLM grading) -->
 <section class="panel case-p" id="search" data-scene="2"><div class="inner">
   <article class="case rv" style="--d:1">
       <div class="ph cover-search" role="img" aria-label="A laptop showing a product search results page for “iphone 17 pro”">
@@ -407,7 +407,7 @@ footer.contact h2 { font-size: clamp(40px, 5vw, 68px); }
       </div>
       <div class="info">
         <div class="top">Oct 2022 – Sep 2025</div>
-        <h3><a class="stretch" href="project-2-search.html">Search Relevance</a></h3>
+        <h3><a class="stretch" href="project-2-search.html">Search &amp; Ranking</a></h3>
         <p class="sum">Making Chinese e-commerce search find what shoppers mean, from model training to real-time serving on Vespa: semantic retrieval (+2.5 pt CTR), query-to-category (+3.8 pt query CTR), query NER, and a batch LLM relevance pipeline that pushes irrelevant products down.</p>
         <span class="more">Read <b>→</b></span>
       </div>
@@ -780,7 +780,7 @@ const SCENES = [
     ph: [[.07, .3, .33, .2, 'headline'], [.07, .53, .3, .1, 'intro text'], [.07, .67, .22, .06, 'links + Resume']] },
   { name: 'AI Shopping Agent', room: 'prod', focus: [.038, 9.784, -.149], dir: [.801, .334, 1.434], dist: 18.012, shift: -.29, drop: 0, lit: 'interface',   // a low, frontal view of the room
     ph: [[.06, .22, .3, .5, 'case card 01']] },
-  { name: 'Search Relevance', room: 'proc', focus: [.867, 5.706, -2.125], dir: [.969, 1.07, -.852], dist: 13.406, shift: -.27, drop: 0, lit: 'search',   // both stations: vector retrieval + LLM ranker
+  { name: 'Search & Ranking', room: 'proc', focus: [.867, 5.706, -2.125], dir: [.969, 1.07, -.852], dist: 13.406, shift: -.27, drop: 0, lit: 'search',   // both stations: vector retrieval + LLM ranker
     ph: [[.06, .22, .3, .5, 'case card 02']] },
   { name: 'Data Platform Migration', room: 'data', focus: [1.732, 2.289, -1.759], dir: [.502, 1.016, 1.593], dist: 18.012, shift: -.31, drop: 0, lit: 'data',
     ph: [[.06, .22, .3, .5, 'case card 03']] },

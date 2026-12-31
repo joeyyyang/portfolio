@@ -10,6 +10,7 @@
   --violet: #7a9a00; --pink: #9bbd12;
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 14px 34px rgba(0,0,0,.07);
   --p-dot: 40, 40, 38; --p-idle: 150, 150, 144; --p-hot: 110, 140, 0; --p-glow: 212, 245, 60;
+  --sb-thumb: #b5d02a; --sb-thumb-hover: #9bbd12;
 }
 [data-theme="dark"] {
   --bg: #0e0f0c; --soft: #171914; --card: #1a1c17;
@@ -18,6 +19,7 @@
   --violet: #c3ea2a; --pink: #e6ff8a;
   --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px rgba(0,0,0,.4);
   --p-dot: 200, 204, 190; --p-idle: 82, 86, 76; --p-hot: 212, 245, 60; --p-glow: 212, 245, 60;
+  --sb-thumb: #8aa127; --sb-thumb-hover: var(--lime);
 }
 
 /* headline: lime marker in light mode, lime text in dark mode */
@@ -60,3 +62,11 @@ nav.top .wrap { background: color-mix(in srgb, var(--bg) 72%, transparent); back
 /* nav links: pill-shaped like the nav itself */
 nav.top ul a { border-radius: 999px; padding: 8px 16px; transition: color .3s, background .3s; }
 nav.top ul a:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+
+/* Scrollbars in the theme: a lime thumb on a clear track (the page and inner scroll boxes such as the endorsements chat).
+   scrollbar-color covers Chrome, Edge and Firefox; the ::-webkit-scrollbar rules cover Safari. */
+:root { scrollbar-color: var(--sb-thumb) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); background-clip: content-box; }
